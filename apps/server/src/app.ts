@@ -45,6 +45,7 @@ import { fieldRoutes } from './routes/fields'
 import { linkRoutes } from './routes/links'
 import { boardRoutes } from './routes/boards'
 import { cardRoutes } from './cards'
+import { alarmRoutes } from './routes/alarms'
 import { inboxRoutes } from './routes/inbox'
 import { commentRoutes } from './routes/comments'
 import { versionRoutes } from './routes/versions'
@@ -341,6 +342,7 @@ export async function buildApp(
   await app.register(boardRoutes, { prefix: '/api' })
   await app.register(cardRoutes, { prefix: '/api' })
   await app.register(inboxRoutes, { prefix: '/api' })
+  await app.register(alarmRoutes, { prefix: '/api' })
   await app.register(pushRoutes, { prefix: '/api' })
   await app.register(presetRoutes, { prefix: '/api' })
   await app.register(ruleRoutes, { prefix: '/api' })

@@ -383,6 +383,52 @@ The answer lists the records that changed.
           },
         },
       },
+      '/api/alarms': {
+        get: {
+          tags: ['You'],
+          summary: 'What your phone should ring for',
+          description:
+            'For an app that rings your reminders and due dates itself, so they go off on time with or without a connection: your reminders, and the due dates of your cards (assigned to you, or to nobody on a board only you are on), on the boards you can open that aren’t archived, from a day back to `days` ahead. The same cards and reminders as your calendar link. Done cards ring for nothing. A reminder’s `at` is when it goes off; a due date’s is the card’s due date, a whole day or a moment, and when it rings is the app’s to decide. `key` stays the same while what rings and when doesn’t change. Ask again now and then with If-None-Match: an unchanged answer is a 304.',
+          parameters: [{ name: 'days', in: 'query', schema: { type: 'integer', minimum: 1, maximum: 30, default: 7 } }],
+          responses: {
+            200: json(
+              obj({
+                from: str,
+                until: str,
+                boards: {
+                  type: 'array',
+                  items: obj({
+                    id: str,
+                    name: str,
+                    doneList: {
+                      ...nullable(str),
+                      description: 'The list a card goes to when it’s ticked off (move it there with a task.move command).',
+                    },
+                  }),
+                },
+                alarms: {
+                  type: 'array',
+                  description: 'Soonest first.',
+                  items: obj(
+                    {
+                      key: str,
+                      kind: { type: 'string', enum: ['due', 'reminder'] },
+                      boardId: str,
+                      taskId: str,
+                      ref: { ...str, description: 'The card’s name, like WEB-12.' },
+                      title: str,
+                      at: { ...str, description: 'A reminder: the moment it goes off. A due date: a whole day (2026-10-15) or a moment.' },
+                      due: { ...str, description: 'A reminder’s card’s due date, when it has one.' },
+                    },
+                    ['key', 'kind', 'boardId', 'taskId', 'title', 'at'],
+                  ),
+                },
+              }),
+            ),
+            304: { description: 'Nothing changed since the answer with that ETag.' },
+          },
+        },
+      },
       '/api/notifications/read': {
         post: {
           tags: ['You'],

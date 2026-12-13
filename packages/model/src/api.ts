@@ -1,3 +1,4 @@
+import type { Alarm } from './alarms'
 import type { BoardField, FieldDef } from './fields'
 import type { Passage } from './passages'
 import type { PresetSettings } from './prefs'
@@ -553,6 +554,16 @@ export interface BoardSummary {
 export interface InboxInfo {
   boardId: string | null
   open: number
+}
+
+/** GET /api/alarms: what someone's phone should ring for, from `from` to `until` (see alarms.ts). */
+export interface AlarmsInfo {
+  from: string
+  until: string
+  /** The boards the alarms are on, with the list a card goes to when it's ticked off from the phone (null: none). */
+  boards: { id: string; name: string; doneList: string | null }[]
+  /** Soonest first; a whole day before the moments of that day. */
+  alarms: (Alarm & { boardId: string; ref?: string })[]
 }
 
 // ── Cards across boards (GET /api/cards) ───────────────────────────────────────

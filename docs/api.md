@@ -18,7 +18,8 @@ curl https://kanbanto.example.com/api/boards -H "Authorization: Bearer kbt_…"
 - A token **acts as you**, with your access to boards: it can't open anything you can't.
 - **Read only** tokens can only use `GET`. **Read and make changes** tokens can also change boards.
 - Tokens reach boards (tasks, comments, files, logged time, webhooks), the search across boards, workspaces, your
-  own fields, your notifications, and who you are (`GET /api/auth/me`, read only). Never your account settings, other tokens or the
+  own fields, your notifications, what your phone should ring for (`GET /api/alarms`), and who you are
+  (`GET /api/auth/me`, read only). Never your account settings, other tokens or the
   Platform console, and not a board's live connection: ask again instead.
 - They can expire (30, 90 or 365 days) or not. Deleting one, or an admin turning tokens off, stops it at once.
 - Only a hash of each token is stored. Account settings shows when each was last used.
@@ -356,6 +357,16 @@ comments Trello left out of the file).
 **Reminders** live on a task (`reminders`: each `{ id, at }` or `{ id, beforeDue, tz }`, in minutes before its due
 date), set with `task.update`. When one goes off, the task's assignee (or whoever set it, if nobody is assigned) gets
 it under the bell and by email, and the board's webhooks get a `reminder.due` event.
+
+**What your phone should ring for.** `GET /api/alarms` is for an app that rings your reminders and due dates itself,
+so they go off on time with or without a connection. It answers your reminders and the due dates of your cards
+(assigned to you, or to nobody on a board only you are on) from a day back to a week ahead (`?days=` up to 30), on
+the boards you can open that aren't archived: the same cards and reminders as your calendar link. Done cards ring for
+nothing. Each alarm has a `kind` (`reminder` or `due`), the board, the task and its `ref`, its `title`, and `at`: when
+a reminder goes off, or a card's due date as it has it (a whole day, `2026-10-15`, or a moment), since when a due date
+rings is for the app to decide. Its `key` stays the same while what rings and when doesn't change, so an app can tell
+what it has already rung. `boards` names each board, with its `doneList`: a `task.move` there ticks a card off. Ask
+again every few minutes with the answer's ETag in `If-None-Match`: when nothing changed, the answer is a short 304.
 
 `GET /api/boards/<id>/activity?since=2026-09-01&until=2026-09-15` says what happened in a stretch of time, newest
 first: each change in words ("moved “Deploy” to Done"), who made it and through which app (`via`), and comments.

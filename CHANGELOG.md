@@ -5,6 +5,10 @@ then `git pull` (or download the new release) and `docker compose up -d --build`
 
 ## Unreleased
 
+- **For a phone that rings your reminders itself:** `GET /api/alarms` gives an app your reminders and your cards'
+  due dates for the next days, by the same rule as your calendar link, so it can set them on the phone and ring
+  them on time even without a connection. API tokens can read it, and an app that asks again every few minutes gets
+  a short "nothing changed" until a board changes. See [the API](docs/api.md).
 - **Security: a recheck of the last days' work.** Everything added since the first release was read again by
   independent reviewers, for what it lets people do to each other and to the server. What it found is mended here.
   If you run Kanbanto yourself, upgrade.
