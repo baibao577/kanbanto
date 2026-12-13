@@ -556,6 +556,14 @@ export interface InboxInfo {
   open: number
 }
 
+/** GET /api/boards/:id/tasks/:taskId: one card as its board has it, with its name, its list and its board. */
+export interface OneCard {
+  task: Task
+  ref?: string
+  list: { id: string; name: string; category: Category } | null
+  board: { id: string; name: string; doneList: string | null; inbox: boolean }
+}
+
 /** GET /api/alarms: what someone's phone should ring for, from `from` to `until` (see alarms.ts). */
 export interface AlarmsInfo {
   from: string

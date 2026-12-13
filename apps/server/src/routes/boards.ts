@@ -1,4 +1,4 @@
-import type { ArchivedPage, BoardAccess, BoardSummary, CardHistory, Role, WhereIs } from '@kanbanto/model/api'
+import type { ArchivedPage, BoardAccess, BoardSummary, CardHistory, OneCard, Role, WhereIs } from '@kanbanto/model/api'
 import { tidyPassage } from '@kanbanto/model/passages'
 import { MAX_NUMBER, refOf } from '@kanbanto/model/refs'
 import { ARCHIVED_DATES, archivedFamily, archivedIn } from '@kanbanto/model/archived'
@@ -582,6 +582,32 @@ export const boardRoutes: FastifyPluginAsync = async (app) => {
           : { taskId: e.taskId, task: e.task, body: e.body, mentions: e.mentions }),
       })),
       nextUntil: more ? entries[entries.length - 1].at.toISOString() : null,
+    }
+  })
+
+  /**
+   * One card as the board has it (title, dates, reminders, its list and the rest), with its name (`ref`), its list,
+   * and its board's name and done list: for an app that shows or changes one card without reading the whole board.
+   * Who can read the board can read it. An archived card isn't on the board: `GET /boards/:id/archived?task=` has it.
+   */
+  app.get('/boards/:id/tasks/:taskId', async (req): Promise<OneCard> => {
+    const { id, taskId } = parse(Params.extend({ taskId: z.string().min(1).max(100) }), req.params)
+    const { board } = await requireAccess(app.db, req.user, id, 'viewer')
+    const { data } = await app.engine.snapshot(id)
+    const task = data.tasks[taskId]
+    if (!task)
+      throw new HttpError(
+        404,
+        data.archived?.[taskId] ? 'That card is archived: restore it to see it on its board.' : 'There’s no such card on this board.',
+      )
+    const columns = [...data.columns].sort((x, y) => (x.position < y.position ? -1 : 1))
+    const list = columns.find((c) => c.id === task.status)
+    const ref = refOf(data.board, task)
+    return {
+      task,
+      ...(ref && { ref }),
+      list: list ? { id: list.id, name: list.name, category: list.category } : null,
+      board: { id, name: data.board.name, doneList: columns.find((c) => c.category === 'done')?.id ?? null, inbox: !!board.inboxOf },
     }
   })
 

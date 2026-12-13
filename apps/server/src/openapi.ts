@@ -1052,6 +1052,33 @@ The answer lists the records that changed.
           },
         },
       },
+      '/api/boards/{id}/tasks/{taskId}': {
+        get: {
+          tags: ['Boards'],
+          summary: 'One card',
+          description:
+            'A card as its board has it (title, dates, reminders, list, subtasks point at it with `parentId`), with its name (`ref`), its list, and its board’s name and done list: for an app that shows or changes one card without reading the whole board. Who can read the board can read it. An archived card answers 404: `GET /api/boards/{id}/archived?task=` has it.',
+          parameters: [id('id'), id('taskId')],
+          responses: {
+            200: json(
+              obj(
+                {
+                  task: ref('Task'),
+                  ref: { ...str, description: 'Its name on its board (WEB-12).' },
+                  list: nullable(obj({ id: str, name: str, category: { type: 'string', enum: ['backlog', 'todo', 'doing', 'done'] } })),
+                  board: obj({
+                    id: str,
+                    name: str,
+                    doneList: { ...nullable(str), description: 'The list a card goes to when it’s ticked off.' },
+                    inbox: { type: 'boolean', description: 'It is your Inbox.' },
+                  }),
+                },
+                ['task', 'list', 'board'],
+              ),
+            ),
+          },
+        },
+      },
       '/api/boards/{id}/tasks/{taskId}/activity': {
         get: {
           tags: ['Boards'],

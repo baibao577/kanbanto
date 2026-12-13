@@ -5,6 +5,8 @@ then `git pull` (or download the new release) and `docker compose up -d --build`
 
 ## Unreleased
 
+- **Read one card:** `GET /api/boards/<id>/tasks/<taskId>` gives a card as its board has it, with its name, its list
+  and its board, so an app that shows or changes one card doesn't have to read the whole board.
 - **For a phone that rings your reminders itself:** `GET /api/alarms` gives an app your reminders and your cards'
   due dates for the next days, by the same rule as your calendar link, so it can set them on the phone and ring
   them on time even without a connection. API tokens can read it, and an app that asks again every few minutes gets

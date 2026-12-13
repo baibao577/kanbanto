@@ -373,6 +373,10 @@ first: each change in words ("moved “Deploy” to Done"), who made it and thro
 `since` and `until` also take `24h`, `3d` or `2w` (back from now). Changes are kept for 180 days. For more, ask again
 with `until` set to the answer's `nextUntil`.
 
+`GET /api/boards/<id>/tasks/<taskId>` is one card as its board has it (`task`: title, dates, reminders, list and the
+rest), with its name (`ref`), its `list` and its `board` (name, `doneList`, and `inbox` when it is your Inbox): for an
+app that shows or changes one card without reading the whole board. An archived card answers 404.
+
 `GET /api/boards/<id>/tasks/<taskId>/activity` is one task's own history, newest first: `entries`, each with `at`,
 `actor`, `via` and `lines`, what was done to it in words that follow the person's name ("moved it from To Do to
 Doing"). `{date}` in a line stands for that line's `date`. It is read from the same activity, so it goes back 180
