@@ -556,12 +556,26 @@ export interface InboxInfo {
   open: number
 }
 
-/** GET /api/boards/:id/tasks/:taskId: one card as its board has it, with its name, its list and its board. */
+/**
+ * GET /api/boards/:id/tasks/:taskId: one card as its board has it, with its name, its list, its subtasks (the level
+ * under it, in their order), and what an app needs to change it: the board's lists, people and labels, and whether
+ * the person asking may.
+ */
 export interface OneCard {
   task: Task
   ref?: string
   list: { id: string; name: string; category: Category } | null
-  board: { id: string; name: string; doneList: string | null; inbox: boolean }
+  subtasks: { id: string; title: string; done: boolean }[]
+  board: {
+    id: string
+    name: string
+    doneList: string | null
+    inbox: boolean
+    lists: { id: string; name: string; category: Category; color: ColorName | null }[]
+    people: { id: string; name: string; picture: string | null }[]
+    labels: { id: string; name: string; color: ColorName }[]
+    canEdit: boolean
+  }
 }
 
 /** GET /api/alarms: what someone's phone should ring for, from `from` to `until` (see alarms.ts). */

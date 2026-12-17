@@ -1057,7 +1057,7 @@ The answer lists the records that changed.
           tags: ['Boards'],
           summary: 'One card',
           description:
-            'A card as its board has it (title, dates, reminders, list, subtasks point at it with `parentId`), with its name (`ref`), its list, and its board’s name and done list: for an app that shows or changes one card without reading the whole board. Who can read the board can read it. An archived card answers 404: `GET /api/boards/{id}/archived?task=` has it.',
+            'A card as its board has it (title, dates, reminders, list), with its name (`ref`), its list, its subtasks (the level under it), and what an app needs to change it: the board’s lists, people and labels, and whether you may. For an app that shows or changes one card without reading the whole board. Who can read the board can read it. An archived card answers 404: `GET /api/boards/{id}/archived?task=` has it.',
           parameters: [id('id'), id('taskId')],
           responses: {
             200: json(
@@ -1066,14 +1066,32 @@ The answer lists the records that changed.
                   task: ref('Task'),
                   ref: { ...str, description: 'Its name on its board (WEB-12).' },
                   list: nullable(obj({ id: str, name: str, category: { type: 'string', enum: ['backlog', 'todo', 'doing', 'done'] } })),
+                  subtasks: {
+                    type: 'array',
+                    description: 'The level under it, in its order.',
+                    items: obj({ id: str, title: str, done: { type: 'boolean' } }),
+                  },
                   board: obj({
                     id: str,
                     name: str,
                     doneList: { ...nullable(str), description: 'The list a card goes to when it’s ticked off.' },
                     inbox: { type: 'boolean', description: 'It is your Inbox.' },
+                    lists: {
+                      type: 'array',
+                      description: 'Its lists, in order.',
+                      items: obj({
+                        id: str,
+                        name: str,
+                        category: { type: 'string', enum: ['backlog', 'todo', 'doing', 'done'] },
+                        color: nullable(str),
+                      }),
+                    },
+                    people: { type: 'array', items: obj({ id: str, name: str, picture: nullable(str) }) },
+                    labels: { type: 'array', items: obj({ id: str, name: str, color: str }) },
+                    canEdit: { type: 'boolean', description: 'You may change its cards (not only read them).' },
                   }),
                 },
-                ['task', 'list', 'board'],
+                ['task', 'list', 'subtasks', 'board'],
               ),
             ),
           },

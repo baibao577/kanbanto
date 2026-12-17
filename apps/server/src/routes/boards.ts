@@ -1,5 +1,6 @@
 import type { ArchivedPage, BoardAccess, BoardSummary, CardHistory, OneCard, Role, WhereIs } from '@kanbanto/model/api'
 import { tidyPassage } from '@kanbanto/model/passages'
+import { indexFor } from '@kanbanto/model/indexer'
 import { MAX_NUMBER, refOf } from '@kanbanto/model/refs'
 import { ARCHIVED_DATES, archivedFamily, archivedIn } from '@kanbanto/model/archived'
 import { isBackground, type BoardBackground } from '@kanbanto/model/colors'
@@ -592,7 +593,7 @@ export const boardRoutes: FastifyPluginAsync = async (app) => {
    */
   app.get('/boards/:id/tasks/:taskId', async (req): Promise<OneCard> => {
     const { id, taskId } = parse(Params.extend({ taskId: z.string().min(1).max(100) }), req.params)
-    const { board } = await requireAccess(app.db, req.user, id, 'viewer')
+    const { board, access } = await requireAccess(app.db, req.user, id, 'viewer')
     const { data } = await app.engine.snapshot(id)
     const task = data.tasks[taskId]
     if (!task)
@@ -603,11 +604,26 @@ export const boardRoutes: FastifyPluginAsync = async (app) => {
     const columns = [...data.columns].sort((x, y) => (x.position < y.position ? -1 : 1))
     const list = columns.find((c) => c.id === task.status)
     const ref = refOf(data.board, task)
+    const idx = indexFor(data)
+    const subtasks = Object.values(data.tasks)
+      .filter((t) => t.parentId === taskId)
+      .sort((x, y) => (x.order < y.order ? -1 : x.order > y.order ? 1 : 0))
+      .map((t) => ({ id: t.id, title: t.title, done: idx.category.get(t.id) === 'done' }))
     return {
       task,
       ...(ref && { ref }),
       list: list ? { id: list.id, name: list.name, category: list.category } : null,
-      board: { id, name: data.board.name, doneList: columns.find((c) => c.category === 'done')?.id ?? null, inbox: !!board.inboxOf },
+      subtasks,
+      board: {
+        id,
+        name: data.board.name,
+        doneList: columns.find((c) => c.category === 'done')?.id ?? null,
+        inbox: !!board.inboxOf,
+        lists: columns.map((c) => ({ id: c.id, name: c.name, category: c.category, color: c.color ?? null })),
+        people: data.members.map((m) => ({ id: m.id, name: m.name, picture: m.picture ?? null })),
+        labels: data.labels.map((l) => ({ id: l.id, name: l.name, color: l.color })),
+        canEdit: access.role !== 'viewer' && access.via !== 'public',
+      },
     }
   })
 

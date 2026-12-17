@@ -30,11 +30,27 @@ describe('GET /api/boards/:id/tasks/:taskId', () => {
     })
     expect(one.ref).toMatch(/^[A-Z]+-\d+$/)
     expect(one.list).toMatchObject({ category: 'todo' })
-    expect(one.board).toEqual({ id, name: 'Plans', doneList: 'done', inbox: false })
+    expect(one.board).toMatchObject({ id, name: 'Plans', doneList: 'done', inbox: false, canEdit: true })
+    // What an app needs to change it: the board's lists in order, its people and labels, and the level under it.
+    expect(one.board.lists.map((l: { id: string; category: string }) => [l.id, l.category])).toEqual([
+      ['backlog', 'backlog'],
+      ['todo', 'todo'],
+      ['doing', 'doing'],
+      ['done', 'done'],
+    ])
+    expect(one.board.people).toEqual([{ id: ann.user.id, name: 'Ann', picture: null }])
+    expect(one.board.labels).toEqual(expect.any(Array))
+    expect(one.subtasks).toEqual([{ id: 'step', title: 'Find the account number', done: false }])
+    await run(ann, id, { type: 'task.move', id: 'step', status: 'done' })
+    expect((await ann.ok('GET', `/api/boards/${id}/tasks/call`)).subtasks).toEqual([{ id: 'step', title: 'Find the account number', done: true }])
     // The same card as the whole board has it.
     expect(one.task).toEqual((await ann.ok('GET', `/api/boards/${id}`)).data.tasks.call)
     // A subtask too.
     expect((await ann.ok('GET', `/api/boards/${id}/tasks/step`)).task).toMatchObject({ title: 'Find the account number', parentId: 'call' })
+    // Someone who can only read the board is told so.
+    const vic = await Person.signUp(t.app, 'Vic')
+    await ann.ok('POST', `/api/boards/${id}/invitations`, { email: 'vic@example.com', role: 'viewer' })
+    expect((await vic.ok('GET', `/api/boards/${id}/tasks/call`)).board.canEdit).toBe(false)
 
     // An Inbox card says so.
     const { boardId: inbox } = await ann.ok('POST', '/api/inbox')

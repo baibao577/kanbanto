@@ -374,8 +374,10 @@ first: each change in words ("moved “Deploy” to Done"), who made it and thro
 with `until` set to the answer's `nextUntil`.
 
 `GET /api/boards/<id>/tasks/<taskId>` is one card as its board has it (`task`: title, dates, reminders, list and the
-rest), with its name (`ref`), its `list` and its `board` (name, `doneList`, and `inbox` when it is your Inbox): for an
-app that shows or changes one card without reading the whole board. An archived card answers 404.
+rest), with its name (`ref`), its `list`, its `subtasks` (the level under it, in order, each with `done`) and its
+`board`: name, `doneList`, `inbox` when it is your Inbox, and what an app needs to change the card: its `lists` in
+order, `people`, `labels`, and `canEdit` (false for someone who can only read the board). For an app that shows or
+changes one card without reading the whole board. An archived card answers 404.
 
 `GET /api/boards/<id>/tasks/<taskId>/activity` is one task's own history, newest first: `entries`, each with `at`,
 `actor`, `via` and `lines`, what was done to it in words that follow the person's name ("moved it from To Do to
