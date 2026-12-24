@@ -5,6 +5,9 @@ then `git pull` (or download the new release) and `docker compose up -d --build`
 
 ## Unreleased
 
+- **Security: packages with known vulnerabilities are updated,** on the server (fetching web addresses, live updates,
+  reading what's sent to it, email), in the page that draws diagrams, and in the tools for development and the guides.
+  If you run Kanbanto yourself, upgrade.
 - **Google Antigravity can connect by signing in,** in its app and its command line, on sites that let known AI apps
   connect: it is now one of them, beside Claude and ChatGPT. Before, it needed an API token.
 - **Read one card:** `GET /api/boards/<id>/tasks/<taskId>` gives a card as its board has it, with its name, its list,

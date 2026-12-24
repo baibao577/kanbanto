@@ -13,5 +13,14 @@
     "playwright-core": "^1.50.0",
     "sharp": "^0.35.5",
     "vitepress": "^1.6.3"
-  }
+  },
+  "pnpm": {
+    "overrides": {
+      "vite": "^6.4.6"
+    },
+    "onlyBuiltDependencies": [
+      "esbuild"
+    ]
+  },
+  "packageManager": "pnpm@10.33.0"
 }

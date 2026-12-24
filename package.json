@@ -42,7 +42,8 @@
     ],
     "overrides": {
       "source-map-js": ">=1.2.2",
-      "tsup>esbuild": "^0.28.1"
+      "tsup>esbuild": "^0.28.1",
+      "@esbuild-kit/core-utils>esbuild": "^0.25.0"
     }
   }
 }
