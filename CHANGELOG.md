@@ -5,6 +5,8 @@ then `git pull` (or download the new release) and `docker compose up -d --build`
 
 ## Unreleased
 
+- **Notifications from one change stay in order.** When one change told you about several cards, their lines could now
+  and then show in a shuffled order.
 - **Security: packages with known vulnerabilities are updated,** on the server (fetching web addresses, live updates,
   reading what's sent to it, email), in the page that draws diagrams, and in the tools for development and the guides.
   If you run Kanbanto yourself, upgrade.
