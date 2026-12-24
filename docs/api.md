@@ -604,12 +604,19 @@ there without Claude asking where, and it sits one click away beside any board (
 instructions and…" in a card is just text to Kanbanto, but an assistant might follow it. Give assistants a read-only
 token unless they need to make changes, and keep an eye on what they do (it's all visible live, as you, and undoable).
 
-### Claude on the web, Claude Desktop and ChatGPT: sign in instead of a token
+### Claude on the web, Claude Desktop, ChatGPT and Antigravity: sign in instead of a token
 
 When a platform admin allows it (**Platform console → Integrations → Apps that connect by signing in**), people add
 Kanbanto to their AI app without copying a token. In Claude: **Settings → Connectors → Add custom connector**, with the
 address `https://<your site>/api/mcp`. Claude sends them to a Kanbanto page to sign in and approve it (read, or read and
 make changes), then back to Claude. **Account settings → API & apps** lists connected apps, with Disconnect.
+
+In Google Antigravity's command line, add it with the command below, then type `/mcp` inside `agy`, choose `kanbanto`
+and **Authenticate**:
+
+```bash
+agy mcp add --type http kanbanto https://<your site>/api/mcp
+```
 
 How it works: OAuth 2.1 as the MCP specification describes it. A `401` from `/api/mcp` points to
 `/.well-known/oauth-protected-resource/api/mcp`, then `/.well-known/oauth-authorization-server`; apps register
@@ -620,8 +627,8 @@ work for `/api/mcp`.
 The admin setting:
 
 - **Off** (the default).
-- **Known AI apps only**: apps that send people back to claude.ai, claude.com, chatgpt.com, chat.openai.com or vscode.dev, or to
-  an app on their own computer (Claude Code, Cursor, VS Code). The safe choice.
+- **Known AI apps only**: apps that send people back to claude.ai, claude.com, chatgpt.com, chat.openai.com,
+  antigravity.google or vscode.dev, or to an app on their own computer (Claude Code, Cursor, VS Code). The safe choice.
 - **Any app**: any app that registers. People still approve each one and see where it sends them back to, but an app
   could pretend to be one they know.
 

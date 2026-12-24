@@ -33,7 +33,7 @@ const OAUTH: { value: OAuthMode; title: string; hint: string }[] = [
   {
     value: 'known',
     title: 'Known AI apps only',
-    hint: 'Claude (on the web and in Claude Desktop), ChatGPT, and apps on the person’s own computer (Claude Code, Cursor). This site must be reachable from the internet over https.',
+    hint: 'Claude (on the web and in Claude Desktop), ChatGPT, Google Antigravity, and apps on the person’s own computer (Claude Code, Cursor). This site must be reachable from the internet over https.',
   },
   {
     value: 'any',

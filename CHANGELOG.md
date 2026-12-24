@@ -5,6 +5,8 @@ then `git pull` (or download the new release) and `docker compose up -d --build`
 
 ## Unreleased
 
+- **Google Antigravity can connect by signing in,** in its app and its command line, on sites that let known AI apps
+  connect: it is now one of them, beside Claude and ChatGPT. Before, it needed an API token.
 - **Read one card:** `GET /api/boards/<id>/tasks/<taskId>` gives a card as its board has it, with its name, its list,
   its subtasks, and its board's lists, people and labels, so an app that shows or changes one card doesn't have to
   read the whole board.

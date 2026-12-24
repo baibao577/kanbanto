@@ -154,12 +154,16 @@ describe('apps connecting with sign-in (OAuth, for MCP)', () => {
     ])
   })
 
-  it('known AI apps only: Claude and apps on the computer yes, other sites no; any app: yes', async () => {
+  it('known AI apps only: Claude, Antigravity and apps on the computer yes, other sites no; any app: yes', async () => {
     const ann = await site('known')
     const register = (uri: string) => anon().request('POST', '/oauth/register', { client_name: 'X', redirect_uris: [uri] })
     expect((await register(CLAUDE)).status).toBe(201)
     expect((await register('http://127.0.0.1:33418/callback')).status).toBe(201)
     expect((await register('cursor://anysphere.cursor-mcp/oauth/callback')).status).toBe(201)
+    expect((await register('https://antigravity.google/oauth-callback')).status).toBe(201)
+    // Only that site itself: not a name that looks like it, nor plain http.
+    expect((await register('https://antigravity.google.evil.example/oauth-callback')).status).toBe(400)
+    expect((await register('http://antigravity.google/oauth-callback')).status).toBe(400)
     const evil = await register('https://evil.example/callback')
     expect(evil.body.error).toBe('invalid_redirect_uri')
     expect((await register('http://evil.example/callback')).status).toBe(400)

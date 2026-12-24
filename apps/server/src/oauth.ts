@@ -25,10 +25,18 @@ import { loadSettings } from './settings'
 export type OAuthMode = 'off' | 'known' | 'any'
 
 /**
- * Known AI apps, by where they send people back after sign-in: Claude (web and Desktop), ChatGPT, VS Code, and apps on
- * the person's own computer (loopback addresses, or the cursor:// and vscode:// schemes of desktop apps).
+ * Known AI apps, by where they send people back after sign-in: Claude (web and Desktop), ChatGPT, Google Antigravity
+ * (its app and command line both come back through its site, with a code to paste), VS Code, and apps on the person's
+ * own computer (loopback addresses, or the cursor:// and vscode:// schemes of desktop apps).
  */
-const KNOWN_ORIGINS = ['https://claude.ai', 'https://claude.com', 'https://chatgpt.com', 'https://chat.openai.com', 'https://vscode.dev']
+const KNOWN_ORIGINS = [
+  'https://claude.ai',
+  'https://claude.com',
+  'https://chatgpt.com',
+  'https://chat.openai.com',
+  'https://antigravity.google',
+  'https://vscode.dev',
+]
 const KNOWN_SCHEMES = ['cursor:', 'vscode:', 'vscode-insiders:']
 const LOOPBACK = ['localhost', '127.0.0.1', '[::1]']
 
@@ -139,7 +147,8 @@ export const oauthRoutes: FastifyPluginAsync = async (app) => {
     const redirect = p.redirect_uri ?? (client.redirectUris.length === 1 ? client.redirectUris[0] : undefined)
     if (!redirect || !client.redirectUris.includes(redirect))
       throw new HttpError(400, 'This app asked to send you back to an address it didn’t register.')
-    if (!redirectAllowed(redirect, m)) throw new HttpError(403, 'This site only lets known AI apps connect (Claude, ChatGPT, apps on your computer).')
+    if (!redirectAllowed(redirect, m))
+      throw new HttpError(403, 'This site only lets known AI apps connect (Claude, ChatGPT, Antigravity, apps on your computer).')
     if (p.response_type !== 'code') throw new HttpError(400, 'This app asked for an unsupported kind of sign-in.')
     if (!p.code_challenge || p.code_challenge_method !== 'S256') throw new HttpError(400, 'This app didn’t use PKCE, which is required.')
     if (p.resource && p.resource.replace(/\/$/, '') !== mcpResource(req))
@@ -210,7 +219,7 @@ export const oauthRoutes: FastifyPluginAsync = async (app) => {
         400,
         'invalid_redirect_uri',
         m === 'known'
-          ? `This Kanbanto only lets known AI apps connect (Claude, ChatGPT, apps on your computer): ${bad}`
+          ? `This Kanbanto only lets known AI apps connect (Claude, ChatGPT, Antigravity, apps on your computer): ${bad}`
           : `Not an allowed redirect address: ${bad}`,
       )
     const method = body.data.token_endpoint_auth_method ?? 'none'
