@@ -7,6 +7,7 @@ import { BoardContext, useBoard } from '@/app/board-context'
 import { useAuth } from '@/app/use-auth'
 import { hrefFor, setFullPage, wantsFullPage, wantsNote, wantsSection } from '@/app/router'
 import { ProgressBar, StatusDot, StatusPill } from '@/components/common/bits'
+import { StatusMenu } from '@/components/common/StatusMenu'
 import { QuickAdd } from '@/components/board/QuickAdd'
 import { Dialog, DialogContent } from '@/components/ui/dialog'
 import { indexFor, statusCol } from '@kanbanto/model/indexer'
@@ -218,7 +219,7 @@ function TaskDetail({ id, onClose }: { id: string; onClose: () => void }) {
                           {idx.subDone.get(k)}/{idx.subTotal.get(k)}
                         </span>
                       )}
-                      <StatusPill col={kc} />
+                      <StatusMenu id={k} align="end" />
                     </li>
                   )
                 })}

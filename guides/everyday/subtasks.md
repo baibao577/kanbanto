@@ -13,8 +13,8 @@ no limit to how deep it goes.
 
 A subtask is a full card. It has its own list, person, due date, description and comments, and it can have subtasks
 of its own. Click one to open it; the trail above its title shows the board and the cards it sits inside, and each
-card's name there is a link back up. The circle beside a subtask shows its status; click it to move the subtask to another list, such as
-Done.
+card's name there is a link back up. Click the circle beside a subtask to mark it as done.
+To move it to any other list, click the name of its list at the end of its row, and pick one.
 
 ## How subtasks show on the board
 

@@ -5,6 +5,8 @@ then `git pull` (or download the new release) and `docker compose up -d --build`
 
 ## Unreleased
 
+- **Change a subtask's status from its parent card:** in a card's Subtasks, click the status at the end of a row and
+  pick another list, without opening the subtask.
 - **Notifications from one change stay in order.** When one change told you about several cards, their lines could now
   and then show in a shuffled order.
 - **Security: packages with known vulnerabilities are updated,** on the server (fetching web addresses, live updates,
