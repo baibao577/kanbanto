@@ -220,22 +220,10 @@ export function ShareDialog({ open, onOpenChange }: { open: boolean; onOpenChang
                 </ul>
               </section>
 
-              {manage && (
-                <div className="flex items-center gap-3 rounded-lg border px-3 py-2.5">
-                  <div className="min-w-0 flex-1">
-                    <p className="text-sm font-medium">Unassigned cards here are mine</p>
-                    <p className="text-xs text-muted-foreground">
-                      {sharing.unassignedMine
-                        ? 'When one is due, it’s in your phone app, calendar and Telegram. Only for you.'
-                        : 'Off: with other people on the board, their due dates aren’t in your phone app, calendar or Telegram.'}
-                    </p>
-                  </div>
-                  <Switch
-                    checked={sharing.unassignedMine}
-                    aria-label="Unassigned cards here are mine"
-                    onCheckedChange={(on) => void act('PUT', '/unassigned-mine', { on })}
-                  />
-                </div>
+              {manage && data.members.length > 1 && (
+                <p className="text-xs text-muted-foreground">
+                  Cards with nobody assigned: choose whether their due dates are yours in Board settings → Just for you.
+                </p>
               )}
             </div>
 

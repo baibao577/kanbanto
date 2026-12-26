@@ -2,7 +2,7 @@ import type { BoardData, Task } from './types'
 
 /**
  * Whose a board's cards assigned to nobody are: someone's when they are the only person on the board, or when they own
- * it and asked for them (`asked`: their own switch for this board, in its Share window: board_members.unassigned_mine).
+ * it and asked for them (`asked`: their own switch for this board, in Board settings: board_members.unassigned_mine).
  */
 export const nobodysAre = (data: Pick<BoardData, 'members'>, userId: string, asked: boolean): boolean =>
   asked || (data.members.length === 1 && data.members[0].id === userId)

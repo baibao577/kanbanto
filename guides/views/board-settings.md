@@ -47,7 +47,12 @@ something changes here. Webhooks are for whoever sets up integrations: see
 [Webhooks: tell another app when a board changes](/more/webhooks). A board can also have a Telegram bot of its own:
 see [a Telegram bot for a board](/more/telegram).
 
-**Just for you.** Light, dark, or the same as your computer: only what you see changes.
+**Just for you** (only you see these)
+
+- **Appearance.** Light, dark, or the same as your computer.
+- **Unassigned cards here are mine** (owners only). While you are alone on a board, cards with nobody assigned are
+  yours: their due dates show in your phone app, your calendar and Telegram. Once someone else is on the board, they
+  no longer do, unless you turn this on. It is your own choice, for this board, and changes nothing for the others.
 
 **Archive or delete** (owners only)
 

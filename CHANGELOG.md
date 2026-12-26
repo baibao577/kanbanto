@@ -5,7 +5,7 @@ then `git pull` (or download the new release) and `docker compose up -d --build`
 
 ## Unreleased
 
-- **Unassigned cards here are mine:** a new switch in a board's Share window, for its owners. A card assigned to nobody
+- **Unassigned cards here are mine:** a new switch in Board settings → Just for you, for a board's owners. A card assigned to nobody
   is yours when it's due only while you're the board's only person, so sharing a board takes those due dates out of
   your phone's alarms, your calendar and Telegram's `/today`. Turn this on to keep them, board by board. Off unless you
   turn it on, and each owner's own choice. `my_day` for AI apps goes by the same rule for what is overdue and due

@@ -12,12 +12,14 @@ import {
   TelegramLogo,
   Trash,
   User,
+  UserCheck,
   UsersThree,
   WebhooksLogo,
 } from '@phosphor-icons/react'
 import { toast } from 'sonner'
-import { useState, type ReactNode } from 'react'
+import { useCallback, useState, type ReactNode } from 'react'
 import { api, errorMessage } from '@/api/client'
+import { useLoaded } from '@/data/useLoaded'
 import { useBoard } from '@/app/board-context'
 import { navigate } from '@/app/router'
 import { useTheme } from '@/app/use-theme'
@@ -39,6 +41,7 @@ import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
+import { Switch } from '@/components/ui/switch'
 import { Textarea } from '@/components/ui/textarea'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { RulesList } from '@/components/rules/RulesList'
@@ -46,6 +49,7 @@ import { TemplatesSettings } from '@/components/templates/TemplatesSettings'
 import { cn } from '@/lib/utils'
 import { formatDuration } from '@kanbanto/model/time'
 import { backgroundOf, gradientCss } from '@kanbanto/model/colors'
+import type { Sharing } from '@kanbanto/model/api'
 import type { StatusMode } from '@kanbanto/model/types'
 
 type Tab = 'general' | 'fields' | 'rules' | 'templates' | 'look' | 'people' | 'you' | 'delete'
@@ -284,6 +288,7 @@ function People({ onClose }: { onClose: () => void }) {
 }
 
 function JustForYou() {
+  const { access } = useBoard()
   const { theme, setTheme } = useTheme()
   return (
     <Section title="Just for you" hint="Only you see these. Nobody else’s board changes.">
@@ -301,8 +306,41 @@ function JustForYou() {
             </ToggleGroupItem>
           </ToggleGroup>
         </Row>
+        {/* (Your Inbox is yours alone, so what's in it already is.) */}
+        {access.role === 'owner' && !access.inbox && <UnassignedMine />}
       </Card>
     </Section>
+  )
+}
+
+/** Whether the due dates of the board's cards with nobody assigned are yours: each owner's own choice (model yours.ts). */
+function UnassignedMine() {
+  const { data } = useBoard()
+  const base = `/boards/${data.board.id}`
+  const [sharing, load] = useLoaded(useCallback(() => api<Sharing>('GET', `${base}/sharing`), [base]))
+  const on = !!sharing?.unassignedMine
+  const change = async (next: boolean) => {
+    try {
+      await api('PUT', `${base}/unassigned-mine`, { on: next })
+      await load()
+    } catch (e) {
+      toast.error(errorMessage(e))
+    }
+  }
+  return (
+    <Row
+      label="Unassigned cards here are mine"
+      htmlFor="unassigned-mine"
+      icon={UserCheck}
+      hint={
+        on
+          ? 'When one is due, it’s in your phone app, calendar and Telegram.'
+          : data.members.length === 1
+            ? 'They are while you’re the only person here. Turn this on to keep it so when others join.'
+            : 'Off: with other people on the board, their due dates aren’t in your phone app, calendar or Telegram.'
+      }
+      action={<Switch id="unassigned-mine" checked={on} disabled={!sharing} onCheckedChange={(next) => void change(next)} />}
+    />
   )
 }
 

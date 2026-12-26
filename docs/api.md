@@ -361,7 +361,7 @@ it under the bell and by email, and the board's webhooks get a `reminder.due` ev
 
 **Unassigned cards on a shared board.** A card assigned to nobody is yours when it's due while you are the board's only
 person. An owner can keep it so with other people on the board: `PUT /api/boards/<id>/unassigned-mine` with
-`{ "on": true }`, the switch "Unassigned cards here are mine" in the Share window. It is each owner's own choice, for
+`{ "on": true }`, the switch "Unassigned cards here are mine" in Board settings → Just for you. It is each owner's own choice, for
 one board (`unassignedMine` in `GET /api/boards`), and goes for alarms, the calendar, Telegram's `/today`, `my_day` and
 `yours=true`.
 
