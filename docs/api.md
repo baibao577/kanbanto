@@ -359,15 +359,15 @@ comments Trello left out of the file).
 date), set with `task.update`. When one goes off, the task's assignee (or whoever set it, if nobody is assigned) gets
 it under the bell and by email, and the board's webhooks get a `reminder.due` event.
 
-**Unassigned cards on a shared board.** A card assigned to nobody is yours when it's due while you are the board's only
-person. An owner can keep it so with other people on the board: `PUT /api/boards/<id>/unassigned-mine` with
-`{ "on": true }`, the switch "Unassigned cards here are mine" in Board settings → Just for you. It is each owner's own choice, for
-one board (`unassignedMine` in `GET /api/boards`), and goes for alarms, the calendar, Telegram's `/today`, `my_day` and
+**Unassigned cards.** A card assigned to nobody is yours when it's due only in your Inbox, or on a board you own that you
+asked it for: `PUT /api/boards/<id>/unassigned-mine` with `{ "on": true }`, the switch "Unassigned cards here are mine"
+in Board settings → Just for you. It is off until you turn it on, each owner's own choice for one board
+(`unassignedMine` in `GET /api/boards`), and goes for alarms, the calendar, Telegram's `/today`, `my_day` and
 `yours=true`.
 
 **What your phone should ring for.** `GET /api/alarms` is for an app that rings your reminders and due dates itself,
 so they go off on time with or without a connection. It answers your reminders and the due dates of your cards
-(assigned to you, or to nobody on a board only you are on, or on one you own where you asked for those: see above)
+(assigned to you, or to nobody in your Inbox or on a board where you count those as yours: see above)
 from a day back to a week ahead (`?days=` up to 30), on the boards you can open that aren't archived: the same cards
 and reminders as your calendar link. Done cards ring for
 nothing. Each alarm has a `kind` (`reminder` or `due`), the board, the task and its `ref`, its `title`, and `at`: when

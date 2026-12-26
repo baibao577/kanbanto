@@ -3,7 +3,7 @@ import { newId } from '@kanbanto/model/ids'
 import { and, eq, isNull, sql } from 'drizzle-orm'
 import type { FastifyPluginAsync, FastifyRequest } from 'fastify'
 import { z } from 'zod'
-import { asksForNobodys, memberRole, requireAccess } from '../boards/access'
+import { hasNobodys, memberRole, requireAccess } from '../boards/access'
 import { resend } from '../calendar/items'
 import { announceSharingChange, announceWorkspaceChange } from '../boards/announce'
 import { acceptInvite, activeInvites, findAnyInvite, newCode, newLinkToken, provesEmail, type InviteKind } from '../boards/invites'
@@ -94,18 +94,19 @@ export const sharingRoutes: FastifyPluginAsync = async (app) => {
       ...invites,
       fileCount: files?.n ?? 0,
       canManage: owner,
-      unassignedMine: owner && (await asksForNobodys(app.db, id, me.id)),
+      unassignedMine: owner && (await hasNobodys(app.db, id, me.id)),
     }
   })
 
   /**
-   * Whether you, an owner, count the board's cards assigned to nobody as yours when they're due, also with other people
-   * on it (the model's yours.ts). Your own choice: nothing changes for anyone else, so the board doesn't change either.
+   * Whether you, an owner, count the board's cards assigned to nobody as yours when they're due (the model's
+   * yours.ts). Off until you turn it on; your Inbox's always are. Your own choice: nothing changes for anyone else, so the board doesn't change either.
    */
   app.put('/boards/:id/unassigned-mine', async (req) => {
     const { id } = parse(Params, req.params)
     const me = requireUser(req.user)
-    await requireAccess(app.db, me, id, 'owner')
+    const { board } = await requireAccess(app.db, me, id, 'owner')
+    notOnInbox(board, 'unassigned')
     const { on } = parse(z.object({ on: z.boolean() }).strict(), req.body)
     await app.db
       .update(boardMembers)

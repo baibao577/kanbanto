@@ -504,8 +504,8 @@ export const boardMembers = pgTable(
     role: text('role', { enum: ROLES }).notNull(),
     /**
      * Its cards assigned to nobody count as theirs when they're due: on their phone, in their calendar, in Telegram's
-     * /today and in "my day" (the model's yours.ts). Their own choice, and only an owner's counts. Off: only while
-     * nobody else is on the board.
+     * /today and in "my day" (the model's yours.ts). Their own choice, and only an owner's counts. Off
+     * until they turn it on. (Their Inbox's always do, whatever this says.)
      */
     unassignedMine: boolean('unassigned_mine').notNull().default(false),
     ...meta,

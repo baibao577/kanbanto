@@ -220,7 +220,7 @@ export function ShareDialog({ open, onOpenChange }: { open: boolean; onOpenChang
                 </ul>
               </section>
 
-              {manage && data.members.length > 1 && (
+              {manage && (
                 <p className="text-xs text-muted-foreground">
                   Cards with nobody assigned: choose whether their due dates are yours in Board settings → Just for you.
                 </p>

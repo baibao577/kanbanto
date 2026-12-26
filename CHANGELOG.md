@@ -5,11 +5,12 @@ then `git pull` (or download the new release) and `docker compose up -d --build`
 
 ## Unreleased
 
-- **Unassigned cards here are mine:** a new switch in Board settings → Just for you, for a board's owners. A card assigned to nobody
-  is yours when it's due only while you're the board's only person, so sharing a board takes those due dates out of
-  your phone's alarms, your calendar and Telegram's `/today`. Turn this on to keep them, board by board. Off unless you
-  turn it on, and each owner's own choice. `my_day` for AI apps goes by the same rule for what is overdue and due
-  today, and `GET /api/cards?yours=true` finds those cards.
+- **Unassigned cards here are mine:** a new switch in Board settings → Just for you, for a board's owners. Turn it on
+  and the due dates of that board's cards with nobody assigned are in your phone's alarms, your calendar and
+  Telegram's `/today`, whoever else is on the board. **It is off until you turn it on, also on boards only you are on:
+  those cards used to be yours by themselves there, so turn it on where you want to keep them.** Your Inbox's cards
+  are always yours. `my_day` for AI apps goes by the same rule for what is overdue and due today, and
+  `GET /api/cards?yours=true` finds those cards.
 - **Change a subtask's status from its parent card:** in a card's Subtasks, click the status at the end of a row and
   pick another list, without opening the subtask.
 - **Notifications from one change stay in order.** When one change told you about several cards, their lines could now

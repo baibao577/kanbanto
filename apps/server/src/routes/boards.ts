@@ -153,7 +153,7 @@ export async function boardsFor(db: Db, userId: string): Promise<BoardSummary[]>
       workspaceId: r.workspace_id,
       role: access.role,
       via: access.via === 'workspace' ? 'workspace' : 'member',
-      unassignedMine: access.role === 'owner' && !!r.unassigned_mine,
+      unassignedMine: access.role === 'owner' && (!!r.unassigned_mine || r.inbox_of === userId),
       taskCount: r.task_count,
       doneCount: r.done_count,
       createdAt: new Date(r.created_at).toISOString(),

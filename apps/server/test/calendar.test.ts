@@ -20,7 +20,7 @@ async function signUp(name: string) {
   return p
 }
 
-/** Ann (a platform admin) and a board of her own, "Plans", with nothing on it. */
+/** Ann (a platform admin) and a board of her own, "Plans", with nothing on it, whose cards with nobody assigned she counts as hers. */
 async function site(settings: { calendarLinks?: boolean; google?: boolean } = {}) {
   const ann = await signUp('Ann')
   await setPlatformAdmin(t.db, 'ann@example.com', true)
@@ -28,6 +28,7 @@ async function site(settings: { calendarLinks?: boolean; google?: boolean } = {}
   if (settings.google)
     await ann.ok('PUT', '/api/admin/calendar/google', { clientId: 'app-id.apps.googleusercontent.com', clientSecret: 'GOCSPX-secret' })
   const { id } = await ann.ok('POST', '/api/boards', { name: 'Plans' })
+  await ann.ok('PUT', `/api/boards/${id}/unassigned-mine`, { on: true })
   return { ann, id }
 }
 
@@ -79,7 +80,7 @@ describe('the calendar link', () => {
     expect(res.status).toBe(200)
     expect(res.headers['content-type']).toBe('text/calendar; charset=utf-8')
     const ics = res.body as unknown as string
-    // Alone on her board, so nobody's cards are hers; in a link, a reminder is an event of its own.
+    // She counts nobody's cards as hers; in a link, a reminder is an event of its own.
     expect(titles(ics)).toEqual(['Call the bank', 'Pay rent', '⏰ Call the bank'])
     expect(ics).toContain('DTSTART;VALUE=DATE:20261015')
     expect(ics).toContain('DTSTART:20261016T073000Z')
@@ -93,8 +94,10 @@ describe('the calendar link', () => {
     const changed = await new Person(t.app).request('GET', path, undefined, { 'if-none-match': String(res.headers.etag) })
     expect(titles(changed.body as unknown as string)).toContain('Pay the rent')
 
-    // Someone else joins: cards assigned to nobody are no longer hers, and Bob's are his.
+    // Someone else joins: nothing changes for her. She turns the switch off: cards assigned to nobody are no longer hers. Bob's are his.
     const bob = await join(ann, id)
+    expect(titles((await ann.request('GET', path)).body as unknown as string)).toContain('Pay the rent')
+    await ann.ok('PUT', `/api/boards/${id}/unassigned-mine`, { on: false })
     await run(ann, id, { type: 'task.update', id: 't2', fields: { assigneeId: ann.user.id } })
     expect(titles((await ann.request('GET', path)).body as unknown as string)).toEqual(['Call the bank', '⏰ Call the bank'])
     await bob.ok('PUT', '/api/account/calendar/link')
@@ -333,9 +336,12 @@ describe('connecting Google Calendar', () => {
     await sync()
     expect(t.google.titles()).toEqual(['Bob’s card'])
 
-    // A new board, made after connecting, on which he is alone: nobody's cards are his there.
+    // A new board, made after connecting: nobody's cards are his there once he says so, though he is alone on it.
     const { id: own } = await bob.ok('POST', '/api/boards', { name: 'Bob’s own' })
     await card(bob, own, 'x1', { title: 'Water the plants', due: '2026-10-18' })
+    await sync()
+    expect(t.google.titles()).toEqual(['Bob’s card'])
+    await bob.ok('PUT', `/api/boards/${own}/unassigned-mine`, { on: true })
     await sync()
     expect(t.google.titles()).toEqual(['Bob’s card', 'Water the plants'])
     await bob.ok('DELETE', `/api/boards/${own}`)
@@ -438,6 +444,6 @@ describe('connecting Google Calendar', () => {
     await sync()
     expect(t.google.calendars.size).toBe(1)
     const [annsRow] = await t.db.select().from(calendarConnections).where(eq(calendarConnections.userId, ann.user.id))
-    expect(t.google.titles(annsRow.calendarId!)).toEqual([])
+    expect(t.google.titles(annsRow.calendarId!)).toEqual(['Rent'])
   })
 })

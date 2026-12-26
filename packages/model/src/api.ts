@@ -534,7 +534,7 @@ export interface BoardSummary {
   /** Your role on it, and why: added to it, or through its workspace. */
   role: Role
   via: 'member' | 'workspace'
-  /** You own it, and count its cards assigned to nobody as yours when they're due (see yours.ts). */
+  /** You count its cards assigned to nobody as yours when they're due: your Inbox, or you own it and turned that on (see yours.ts). */
   unassignedMine: boolean
   taskCount: number
   doneCount: number

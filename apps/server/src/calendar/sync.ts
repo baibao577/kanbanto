@@ -311,7 +311,7 @@ export class CalendarSync {
     const { data, seq } = snapshot
     const site = this.site()
     const had = new Map((await this.rows(pass.userId, b.id)).map((r) => [`${r.taskId}\n${r.part}`, r]))
-    for (const item of calendarItems(data, pass.userId, b.asked)) {
+    for (const item of calendarItems(data, pass.userId, b.nobodys)) {
       const event = toGoogleEvent(item, data.board.name, site && taskUrl(site, b.id, item.taskId))
       const hash = hashOf(event)
       const key = `${item.taskId}\n${item.key}`

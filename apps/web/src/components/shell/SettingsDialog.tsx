@@ -306,7 +306,7 @@ function JustForYou() {
             </ToggleGroupItem>
           </ToggleGroup>
         </Row>
-        {/* (Your Inbox is yours alone, so what's in it already is.) */}
+        {/* (What's in your Inbox always is.) */}
         {access.role === 'owner' && !access.inbox && <UnassignedMine />}
       </Card>
     </Section>
@@ -335,9 +335,7 @@ function UnassignedMine() {
       hint={
         on
           ? 'When one is due, it’s in your phone app, calendar and Telegram.'
-          : data.members.length === 1
-            ? 'They are while you’re the only person here. Turn this on to keep it so when others join.'
-            : 'Off: with other people on the board, their due dates aren’t in your phone app, calendar or Telegram.'
+          : 'Off: only the due dates of cards assigned to you are in your phone app, calendar and Telegram.'
       }
       action={<Switch id="unassigned-mine" checked={on} disabled={!sharing} onCheckedChange={(next) => void change(next)} />}
     />

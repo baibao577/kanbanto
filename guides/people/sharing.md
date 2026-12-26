@@ -55,9 +55,8 @@ someone unassigns their cards.
 
 Owners see everyone's email address; others see only names.
 
-Once someone else is on the board, the due dates of cards with nobody assigned are no longer in your phone app, your
-calendar or Telegram. If you own the board, you can keep them: see
-[Just for you](/views/board-settings#board-settings) in Board settings.
+The due dates of cards with nobody assigned are in nobody's phone app, calendar or Telegram, unless an owner counts them
+as theirs: see [Just for you](/views/board-settings#board-settings) in Board settings.
 
 ## General access
 

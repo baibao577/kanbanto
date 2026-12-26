@@ -33,7 +33,7 @@ import { requireUser } from './auth'
 const TOKEN_PREFIX = 'kbc_'
 const hash = (token: string) => createHash('sha256').update(token).digest('hex')
 /** Bumped when the file's format changes, or which cards are in it, so calendar apps fetch it again. */
-const FEED_VERSION = 2
+const FEED_VERSION = 3
 
 // Calendar apps ask again every so often; this is far more than they need.
 const FEED_LIMIT = { config: { rateLimit: { max: env.test ? 1000 : 120, timeWindow: '1 minute' } } }
@@ -183,7 +183,7 @@ export const calendarRoutes: FastifyPluginAsync = async (app) => {
     const boards = await boardsInCalendar(app.db, feed.userId)
     // Every board's change number covers its cards, lists and people; the list itself covers access and what's left out.
     const etag = `"${createHash('sha256')
-      .update(JSON.stringify([FEED_VERSION, feed.userId, site, boards.map((b) => [b.id, b.seq, b.asked])]))
+      .update(JSON.stringify([FEED_VERSION, feed.userId, site, boards.map((b) => [b.id, b.seq, b.nobodys])]))
       .digest('base64url')
       .slice(0, 32)}"`
     reply.header('etag', etag).header('cache-control', 'private, max-age=0, must-revalidate')
@@ -194,7 +194,7 @@ export const calendarRoutes: FastifyPluginAsync = async (app) => {
       const { data } = await app.engine.snapshot(b.id).catch(() => ({ data: null }))
       if (!data) continue
       // Every reminder as an event of its own: calendar apps mostly ignore the alerts in a calendar they subscribe to.
-      for (const item of calendarItems(data, feed.userId, b.asked, { maxAlerts: 0 })) {
+      for (const item of calendarItems(data, feed.userId, b.nobodys, { maxAlerts: 0 })) {
         const url = taskUrl(site, b.id, item.taskId)
         events.push({
           uid: `${b.id}-${item.taskId}-${item.key}@kanbanto`,

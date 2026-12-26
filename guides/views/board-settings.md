@@ -50,9 +50,10 @@ see [a Telegram bot for a board](/more/telegram).
 **Just for you** (only you see these)
 
 - **Appearance.** Light, dark, or the same as your computer.
-- **Unassigned cards here are mine** (owners only). While you are alone on a board, cards with nobody assigned are
-  yours: their due dates show in your phone app, your calendar and Telegram. Once someone else is on the board, they
-  no longer do, unless you turn this on. It is your own choice, for this board, and changes nothing for the others.
+- **Unassigned cards here are mine** (owners only). Turn this on and the due dates of the board's cards with nobody
+  assigned show in your phone app, your calendar and Telegram, beside the ones assigned to you. It is off until you
+  turn it on, also on a board only you are on. It is your own choice, for this board, and changes nothing for the
+  others. The cards in your Inbox are always yours.
 
 **Archive or delete** (owners only)
 

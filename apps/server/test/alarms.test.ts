@@ -29,6 +29,7 @@ describe('GET /api/alarms', () => {
     const ann = await signUp('Ann')
     const now = Date.now()
     const { id } = await ann.ok('POST', '/api/boards', { name: 'Plans' })
+    await ann.ok('PUT', `/api/boards/${id}/unassigned-mine`, { on: true })
     await card(ann, id, 'day', { title: 'Pay rent', due: day(now + 48 * HOUR) })
     await card(ann, id, 'call', {
       title: 'Call the bank',
@@ -58,6 +59,30 @@ describe('GET /api/alarms', () => {
     // Ticked off (to the list the answer names), it rings no more.
     await run(ann, id, { type: 'task.move', id: 'call', status: answer.boards[0].doneList })
     expect(keys(await ann.ok('GET', '/api/alarms'))).toEqual([`day/due@${day(now + 48 * HOUR)}`])
+  })
+
+  it('a card with nobody assigned: by the board’s switch, off to start, also alone on it; always in your Inbox', async () => {
+    const ann = await signUp('Ann')
+    const due = iso(Date.now() + 3 * HOUR)
+    const { id } = await ann.ok('POST', '/api/boards', { name: 'Plans' })
+    await card(ann, id, 'nobodys', { title: 'Nobody’s', due })
+    await card(ann, id, 'hers', { title: 'Hers', due, assigneeId: ann.user.id })
+    const { boardId: inbox } = await ann.ok('POST', '/api/inbox')
+    await card(ann, inbox, 'note', { title: 'A note', due })
+    const [hers, nobodys, note] = ['hers', 'nobodys', 'note'].map((x) => `${x}/due@${due}`)
+    const overdue = async () => (await ann.ok('GET', `/api/cards?state=active&yours=true`)).cards.map((c: { id: string }) => c.id).sort()
+
+    expect(keys(await ann.ok('GET', '/api/alarms'))).toEqual([hers, note])
+    expect(await overdue()).toEqual(['hers', 'note'])
+    await ann.ok('PUT', `/api/boards/${id}/unassigned-mine`, { on: true })
+    expect(keys(await ann.ok('GET', '/api/alarms'))).toEqual([hers, nobodys, note])
+    expect(await overdue()).toEqual(['hers', 'nobodys', 'note'])
+    await ann.ok('PUT', `/api/boards/${id}/unassigned-mine`, { on: false })
+    expect(keys(await ann.ok('GET', '/api/alarms'))).toEqual([hers, note])
+    // The Inbox has no switch.
+    expect((await ann.request('PUT', `/api/boards/${inbox}/unassigned-mine`, { on: false })).status).toBe(400)
+    const summaries = (await ann.ok('GET', '/api/boards')).boards as { id: string; unassignedMine: boolean }[]
+    expect(summaries.find((b) => b.id === inbox)!.unassignedMine).toBe(true)
   })
 
   it('on a shared board, only what would reach you', async () => {
@@ -101,6 +126,7 @@ describe('GET /api/alarms', () => {
     const phone = (headers: Record<string, string> = {}) =>
       new Person(t.app).request('GET', '/api/alarms', undefined, { authorization: `Bearer ${token}`, ...headers })
     const { id } = await ann.ok('POST', '/api/boards', { name: 'Plans' })
+    await ann.ok('PUT', `/api/boards/${id}/unassigned-mine`, { on: true })
 
     const first = await phone()
     expect(first.status).toBe(200)

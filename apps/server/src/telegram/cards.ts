@@ -4,11 +4,11 @@ import { titleDate } from '@kanbanto/model/when'
 import { dayIn } from '@kanbanto/model/dates'
 import { indexFor } from '@kanbanto/model/indexer'
 import { byHand } from '@kanbanto/model/view'
-import { isYours, nobodysAre } from '@kanbanto/model/yours'
+import { isYours } from '@kanbanto/model/yours'
 import { and, eq, isNull } from 'drizzle-orm'
 import type { FastifyInstance } from 'fastify'
 import { sessionUser, type SessionUser } from '../auth/sessions'
-import { asksForNobodys, requireAccess, type BoardRow } from '../boards/access'
+import { hasNobodys, requireAccess, type BoardRow } from '../boards/access'
 import { taskUrl } from '../calendar/items'
 import { telegramHtml as h, telegramLink, telegramOpen, telegramText } from '../chat/format'
 import { telegramBots, telegramCards, users, webhooks, type TelegramWrote } from '../db/schema'
@@ -300,8 +300,8 @@ async function showList(c: Ctx): Promise<string> {
  * `/today`, in someone's own chat with a bot they connected: what is theirs and coming up on the bot's board, and
  * only there (a bot speaks for the board it was added to, like `/list`). Overdue, due today and due tomorrow (a
  * whole-day date has no hour to count 24 hours from, so it goes by the day), and the reminders going off in the next
- * 24 hours. "Theirs" is what their calendar shows: cards assigned to them, and cards nobody is assigned when they
- * are the board's only person (their Inbox, for one), or own it and asked for those.
+ * 24 hours. "Theirs" is what their calendar shows: cards assigned to them, and cards nobody is assigned in their
+ * Inbox, or on a board they own where they turned that on.
  */
 async function showToday(c: Ctx): Promise<string> {
   if (c.bot.chatKind !== 'private') return 'That works in your own chat with a bot.'
@@ -313,7 +313,7 @@ async function showToday(c: Ctx): Promise<string> {
   const tomorrow = dayIn(new Date(now.getTime() + DAY), zone)
   const { data } = await c.app.engine.snapshot(c.board.id)
   const idx = indexFor(data)
-  const nobodys = nobodysAre(data, me.id, await asksForNobodys(c.app.db, c.board.id, me.id))
+  const nobodys = await hasNobodys(c.app.db, c.board.id, me.id)
   type Item = { id: string; title: string; when: string; at: number }
   const overdue: Item[] = []
   const dueToday: Item[] = []

@@ -13,8 +13,8 @@ export interface CalendarBoard {
   /** The board's change number now, and what it was when the board was last sent to Google (null: never). */
   seq: number
   syncedSeq: number | null
-  /** They own it, and count its cards assigned to nobody as theirs. */
-  asked: boolean
+  /** They count its cards assigned to nobody as theirs (the model's yours.ts). */
+  nobodys: boolean
   /** They left it out of their calendar. */
   off: boolean
 }
@@ -28,7 +28,7 @@ export async function calendarChoices(db: Db, userId: string): Promise<CalendarB
       id: b.id,
       name: b.name,
       seq: b.seq,
-      asked: b.asked,
+      nobodys: b.nobodys,
       syncedSeq: prefs.get(b.id)?.syncedSeq ?? null,
       off: prefs.get(b.id)?.off ?? false,
     }))
