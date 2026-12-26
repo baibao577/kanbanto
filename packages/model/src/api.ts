@@ -534,6 +534,8 @@ export interface BoardSummary {
   /** Your role on it, and why: added to it, or through its workspace. */
   role: Role
   via: 'member' | 'workspace'
+  /** You own it, and count its cards assigned to nobody as yours when they're due (see yours.ts). */
+  unassignedMine: boolean
   taskCount: number
   doneCount: number
   createdAt: string
@@ -628,6 +630,8 @@ export interface CardsQuery {
   to?: string
   /** `hide`: only cards without subtasks. */
   parents?: 'hide'
+  /** Only the cards whose due dates are yours: assigned to you, or to nobody where those are yours (yours.ts). */
+  yours?: boolean
   /** Only the cards you follow (you're told about their comments and changes). */
   following?: boolean
   /**
@@ -834,6 +838,8 @@ export interface Sharing {
   /** Files on the board (on cards and in comments): anyone with the public link can open them too. */
   fileCount: number
   canManage: boolean
+  /** Whether you, an owner, count its cards assigned to nobody as yours (see BoardSummary). */
+  unassignedMine: boolean
 }
 
 /** GET /api/invites/:token: what an invite is for, a board or a workspace. */

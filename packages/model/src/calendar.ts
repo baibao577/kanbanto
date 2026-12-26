@@ -2,13 +2,14 @@ import { fromDay, hasTime, toDay } from './dates'
 import { indexFor } from './indexer'
 import { fireTime } from './reminders'
 import type { BoardData } from './types'
+import { isYours, nobodysAre } from './yours'
 
 /**
  * A person's calendar: what a board puts in it. The same rule feeds the calendar link (an .ics file, see ics.ts) and
  * the Google Calendar connection, so both always show the same things.
  *
  * - A card's due date is theirs when the card is assigned to them, or it's assigned to nobody and they are the only
- *   person on the board. A whole day is an all-day event; a moment is DUE_MINUTES long, starting then.
+ *   person on the board, or own it and asked for those (yours.ts). A whole day is an all-day event; a moment is DUE_MINUTES long, starting then.
  * - A reminder is theirs when it would reach them (the assignee, or whoever set it when nobody is assigned: the rule
  *   the server sends them by). It's an alert on the due event when a calendar can say it that way (the due date has
  *   a time, and the reminder comes up to four weeks before it); otherwise it's a short event of its own.
@@ -42,16 +43,16 @@ const span = (startMs: number, minutes: number): CalendarWhen => ({ start: momen
 export const dayAfter = (day: string) => fromDay(toDay(day) + 1)
 
 /**
- * `maxAlerts`: how many reminders may ride on the due event as alerts. 0 makes every reminder its own event (for
+ * `asked`: whether they own the board and count its cards assigned to nobody as theirs. `maxAlerts`: how many reminders may ride on the due event as alerts. 0 makes every reminder its own event (for
  * calendar links: Google ignores alerts in a subscribed calendar, and Apple removes them unless told not to).
  */
-export function calendarItems(data: BoardData, userId: string, { maxAlerts = MAX_ALERTS } = {}): CalendarItem[] {
+export function calendarItems(data: BoardData, userId: string, asked: boolean, { maxAlerts = MAX_ALERTS } = {}): CalendarItem[] {
   const idx = indexFor(data)
-  const alone = data.members.length === 1 && data.members[0].id === userId
+  const nobodys = nobodysAre(data, userId, asked)
   const out: CalendarItem[] = []
   for (const t of Object.values(data.tasks)) {
     const done = idx.category.get(t.id) === 'done'
-    const mine = t.assigneeId ? t.assigneeId === userId : alone
+    const mine = isYours(t, userId, nobodys)
     const due: CalendarItem | null =
       mine && t.due
         ? {

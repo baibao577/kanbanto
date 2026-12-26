@@ -9,8 +9,8 @@ import { parse } from '../http'
 import { requireUser } from './auth'
 
 const HOUR = 3_600_000
-/** Changes when what the answer holds changes shape, so a phone's saved answer isn't taken for a new one's. */
-const ALARMS_VERSION = 1
+/** Changes when what the answer holds changes shape, or which cards are in it, so a phone's saved answer isn't taken for a new one's. */
+const ALARMS_VERSION = 2
 
 export const alarmRoutes: FastifyPluginAsync = async (app) => {
   /**
@@ -29,7 +29,7 @@ export const alarmRoutes: FastifyPluginAsync = async (app) => {
 
     const boards = (await openBoards(app.db, me.id)).filter((b) => !b.archivedAt)
     const etag = `"${createHash('sha256')
-      .update(JSON.stringify([ALARMS_VERSION, me.id, days, hour, boards.map((b) => [b.id, b.seq])]))
+      .update(JSON.stringify([ALARMS_VERSION, me.id, days, hour, boards.map((b) => [b.id, b.seq, b.asked])]))
       .digest('base64url')
       .slice(0, 32)}"`
     reply.header('etag', etag).header('cache-control', 'private, no-cache')
@@ -39,7 +39,7 @@ export const alarmRoutes: FastifyPluginAsync = async (app) => {
     for (const b of boards) {
       const { data } = await app.engine.snapshot(b.id).catch(() => ({ data: null }))
       if (!data) continue
-      const found = alarmItems(data, me.id, from, until)
+      const found = alarmItems(data, me.id, b.asked, from, until)
       if (!found.length) continue
       const done = [...data.columns].sort((x, y) => (x.position < y.position ? -1 : 1)).find((c) => c.category === 'done')
       answer.boards.push({ id: b.id, name: data.board.name, doneList: done?.id ?? null })

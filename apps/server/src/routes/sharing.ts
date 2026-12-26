@@ -3,7 +3,8 @@ import { newId } from '@kanbanto/model/ids'
 import { and, eq, isNull, sql } from 'drizzle-orm'
 import type { FastifyPluginAsync, FastifyRequest } from 'fastify'
 import { z } from 'zod'
-import { memberRole, requireAccess } from '../boards/access'
+import { asksForNobodys, memberRole, requireAccess } from '../boards/access'
+import { resend } from '../calendar/items'
 import { announceSharingChange, announceWorkspaceChange } from '../boards/announce'
 import { acceptInvite, activeInvites, findAnyInvite, newCode, newLinkToken, provesEmail, type InviteKind } from '../boards/invites'
 import { clearPerson } from '../boards/people'
@@ -93,7 +94,26 @@ export const sharingRoutes: FastifyPluginAsync = async (app) => {
       ...invites,
       fileCount: files?.n ?? 0,
       canManage: owner,
+      unassignedMine: owner && (await asksForNobodys(app.db, id, me.id)),
     }
+  })
+
+  /**
+   * Whether you, an owner, count the board's cards assigned to nobody as yours when they're due, also with other people
+   * on it (the model's yours.ts). Your own choice: nothing changes for anyone else, so the board doesn't change either.
+   */
+  app.put('/boards/:id/unassigned-mine', async (req) => {
+    const { id } = parse(Params, req.params)
+    const me = requireUser(req.user)
+    await requireAccess(app.db, me, id, 'owner')
+    const { on } = parse(z.object({ on: z.boolean() }).strict(), req.body)
+    await app.db
+      .update(boardMembers)
+      .set({ unassignedMine: on })
+      .where(and(eq(boardMembers.boardId, id), eq(boardMembers.userId, me.id)))
+    await resend(app.db, me.id, id)
+    app.calendar.changed()
+    return { on }
   })
 
   /** Who can open the board, what everyone in its workspace can do, and whether anyone with the link can view it. */

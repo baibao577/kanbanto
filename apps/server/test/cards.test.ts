@@ -283,6 +283,16 @@ describe('searching cards across boards', () => {
     expect(ids(await search(bob, { state: 'active', q: 'somchai' }))).toEqual(['B2'])
     // "me" is whoever asks.
     expect((await search(bob, { state: 'active', board: id, assignee: 'me' })).total).toBe(0)
+    // Yours: assigned to you, and, once you ask, nobody's on a board you own; never on a board you're only on.
+    const own = await search(ann, { state: 'active', board: id, yours: 'true' })
+    expect(own.total).toBeGreaterThan(0)
+    expect(own.cards.every((c) => c.assignee === 'Ann')).toBe(true)
+    await ann.ok('PUT', `/api/boards/${id}/unassigned-mine`, { on: true })
+    expect((await search(bob, { state: 'active', board: id, yours: 'true' })).total).toBe(0)
+    const yours = await search(ann, { state: 'active', board: id, yours: 'true' })
+    const all = await search(ann, { state: 'active', board: id })
+    expect(ids(yours)).toEqual(ids(all).filter((x) => [null, 'Ann'].includes(all.cards.find((c) => c.id === x)!.assignee)))
+    expect(yours.cards.some((c) => c.assignee === null)).toBe(true)
 
     await ann.ok('POST', `/api/boards/${id}/archive`, { archived: true })
     expect((await search(ann, { state: 'active' })).total).toBe(0)

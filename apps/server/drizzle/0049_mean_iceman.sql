@@ -1,0 +1,1 @@
+ALTER TABLE "board_members" ADD COLUMN "unassigned_mine" boolean DEFAULT false NOT NULL;

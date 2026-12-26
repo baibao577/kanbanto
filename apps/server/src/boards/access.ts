@@ -43,6 +43,15 @@ export async function memberRole(tx: Db | Tx, boardId: string, userId: string | 
   return m?.role ?? null
 }
 
+/** Whether someone owns a board and counts its cards assigned to nobody as theirs (see the model's yours.ts). */
+export async function asksForNobodys(tx: Db | Tx, boardId: string, userId: string): Promise<boolean> {
+  const [m] = await tx
+    .select({ on: boardMembers.unassignedMine })
+    .from(boardMembers)
+    .where(and(eq(boardMembers.boardId, boardId), eq(boardMembers.userId, userId), eq(boardMembers.role, 'owner')))
+  return !!m?.on
+}
+
 export async function workspaceRole(tx: Db | Tx, workspaceId: string | null, userId: string | undefined): Promise<WorkspaceRole | null> {
   if (!userId || !workspaceId) return null
   const [m] = await tx
@@ -103,9 +112,13 @@ export async function requireAccess(
 
 /**
  * The boards `userId` can open (theirs, ones they were added to, ones shared with a workspace they're in), with each
- * board's change number: what background work needs to see what's new, without the counts the boards page shows.
+ * board's change number and whether its cards assigned to nobody are theirs because they asked (`asked`: they own it, and
+ * turned that on for it): what background work needs to see what's new, without the counts the boards page shows.
  */
-export async function openBoards(db: Db | Tx, userId: string): Promise<{ id: string; name: string; seq: number; archivedAt: Date | null }[]> {
+export async function openBoards(
+  db: Db | Tx,
+  userId: string,
+): Promise<{ id: string; name: string; seq: number; asked: boolean; archivedAt: Date | null }[]> {
   const rows = await db.execute<{
     id: string
     name: string
@@ -116,8 +129,9 @@ export async function openBoards(db: Db | Tx, userId: string): Promise<{ id: str
     workspace_role: BoardRow['workspaceRole']
     role: Role | null
     in_workspace: boolean
+    unassigned_mine: boolean | null
   }>(sql`
-      select b.id, b.name, b.seq, b.archived_at, b.visibility, b.workspace_id, b.workspace_role, m.role, (w.user_id is not null) as in_workspace
+      select b.id, b.name, b.seq, b.archived_at, b.visibility, b.workspace_id, b.workspace_role, m.role, m.unassigned_mine, (w.user_id is not null) as in_workspace
       from boards b
       left join board_members m on m.board_id = b.id and m.user_id = ${userId}
       left join workspace_members w on w.workspace_id = b.workspace_id and w.user_id = ${userId}
@@ -126,6 +140,14 @@ export async function openBoards(db: Db | Tx, userId: string): Promise<{ id: str
   return [...rows].flatMap((r) => {
     const board = { id: r.id, visibility: r.visibility, publicLink: false, workspaceId: r.workspace_id, workspaceRole: r.workspace_role } as BoardRow
     if (!accessFor(board, r.role, r.in_workspace)) return []
-    return [{ id: r.id, name: r.name, seq: Number(r.seq), archivedAt: r.archived_at ? new Date(r.archived_at) : null }]
+    return [
+      {
+        id: r.id,
+        name: r.name,
+        seq: Number(r.seq),
+        asked: r.role === 'owner' && !!r.unassigned_mine,
+        archivedAt: r.archived_at ? new Date(r.archived_at) : null,
+      },
+    ]
   })
 }

@@ -388,7 +388,7 @@ The answer lists the records that changed.
           tags: ['You'],
           summary: 'What your phone should ring for',
           description:
-            'For an app that rings your reminders and due dates itself, so they go off on time with or without a connection: your reminders, and the due dates of your cards (assigned to you, or to nobody on a board only you are on), on the boards you can open that aren’t archived, from a day back to `days` ahead. The same cards and reminders as your calendar link. Done cards ring for nothing. A reminder’s `at` is when it goes off; a due date’s is the card’s due date, a whole day or a moment, and when it rings is the app’s to decide. `key` stays the same while what rings and when doesn’t change. Ask again now and then with If-None-Match: an unchanged answer is a 304.',
+            'For an app that rings your reminders and due dates itself, so they go off on time with or without a connection: your reminders, and the due dates of your cards (assigned to you, or to nobody on a board only you are on, or on one you own with “Unassigned cards here are mine” on), on the boards you can open that aren’t archived, from a day back to `days` ahead. The same cards and reminders as your calendar link. Done cards ring for nothing. A reminder’s `at` is when it goes off; a due date’s is the card’s due date, a whole day or a moment, and when it rings is the app’s to decide. `key` stays the same while what rings and when doesn’t change. Ask again now and then with If-None-Match: an unchanged answer is a 304.',
           parameters: [{ name: 'days', in: 'query', schema: { type: 'integer', minimum: 1, maximum: 30, default: 7 } }],
           responses: {
             200: json(
@@ -694,6 +694,15 @@ The answer lists the records that changed.
             },
             { name: 'kind', in: 'query', schema: { ...str, description: 'Kinds of list, with commas: `backlog`, `todo`, `doing`, `done`.' } },
             { name: 'assignee', in: 'query', schema: { ...str, description: '`me`, `none` (no one), or a person’s id.' } },
+            {
+              name: 'yours',
+              in: 'query',
+              schema: {
+                enum: ['true'],
+                description:
+                  'Only the cards whose due dates are yours: assigned to you, or to nobody on a board only you are on, or on one you own with “Unassigned cards here are mine” on.',
+              },
+            },
             { name: 'following', in: 'query', schema: { enum: ['true'], description: 'Only the cards you follow.' } },
             { name: 'priority', in: 'query', schema: { ...str, description: 'With commas: `urgent`, `high`, `medium`, `low`, `none`.' } },
             { name: 'label', in: 'query', schema: { ...str, description: 'A label’s name.' } },
@@ -750,6 +759,17 @@ The answer lists the records that changed.
             { name: 'limit', in: 'query', schema: { type: 'integer', minimum: 1, maximum: 100, default: 50 } },
           ],
           responses: { 200: json({ type: 'object' }) },
+        },
+      },
+      '/api/boards/{id}/unassigned-mine': {
+        put: {
+          tags: ['Boards'],
+          summary: 'Count a board’s unassigned cards as yours',
+          description:
+            'Owners only, and each owner’s own choice. On: the board’s cards assigned to nobody are yours when they’re due, also with other people on the board: for your phone (`/api/alarms`), your calendar, Telegram’s /today, `my_day` and `yours=true`. Off (as it starts): only while you’re the board’s only person. `unassignedMine` in `GET /api/boards` says how it is.',
+          parameters: [id('id')],
+          requestBody: { content: { 'application/json': { schema: obj({ on: { type: 'boolean' } }, ['on']) } } },
+          responses: { 200: json(obj({ on: { type: 'boolean' } })) },
         },
       },
       '/api/boards/{id}/archive': {

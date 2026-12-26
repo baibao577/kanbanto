@@ -502,6 +502,12 @@ export const boardMembers = pgTable(
       .notNull()
       .references(() => users.id, { onDelete: 'cascade' }),
     role: text('role', { enum: ROLES }).notNull(),
+    /**
+     * Its cards assigned to nobody count as theirs when they're due: on their phone, in their calendar, in Telegram's
+     * /today and in "my day" (the model's yours.ts). Their own choice, and only an owner's counts. Off: only while
+     * nobody else is on the board.
+     */
+    unassignedMine: boolean('unassigned_mine').notNull().default(false),
     ...meta,
   },
   (t) => [primaryKey({ columns: [t.boardId, t.userId] }), index('board_members_user_idx').on(t.userId)],

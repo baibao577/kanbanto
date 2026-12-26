@@ -108,6 +108,7 @@ export async function boardsFor(db: Db, userId: string): Promise<BoardSummary[]>
     workspace_id: string | null
     workspace_role: BoardRow['workspaceRole']
     role: Role | null
+    unassigned_mine: boolean | null
     in_workspace: boolean
     task_count: number
     done_count: number
@@ -119,7 +120,7 @@ export async function boardsFor(db: Db, userId: string): Promise<BoardSummary[]>
     code: string | null
     past_codes: string[]
   }>(sql`
-      select b.id, b.name, b.description, b.background, b.visibility, b.public_link, b.workspace_id, b.workspace_role, b.inbox_of, m.role,
+      select b.id, b.name, b.description, b.background, b.visibility, b.public_link, b.workspace_id, b.workspace_role, b.inbox_of, m.role, m.unassigned_mine,
         b.code, b.past_codes,
         (w.user_id is not null) as in_workspace, b.created_at, b.activity_at, b.archived_at, f.created_at as favorited_at,
         (select count(*)::int from tasks t where t.board_id = b.id and t.archived_at is null) as task_count,
@@ -152,6 +153,7 @@ export async function boardsFor(db: Db, userId: string): Promise<BoardSummary[]>
       workspaceId: r.workspace_id,
       role: access.role,
       via: access.via === 'workspace' ? 'workspace' : 'member',
+      unassignedMine: access.role === 'owner' && !!r.unassigned_mine,
       taskCount: r.task_count,
       doneCount: r.done_count,
       createdAt: new Date(r.created_at).toISOString(),

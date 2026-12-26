@@ -55,6 +55,10 @@ someone unassigns their cards.
 
 Owners see everyone's email address; others see only names.
 
+**Unassigned cards here are mine** is a switch for owners. While you are alone on a board, cards with nobody assigned
+are yours: their due dates show in your phone app, your calendar and Telegram. Once someone else is on the board, they
+no longer do, unless you turn this on. It is your own choice, for this board, and changes nothing for the others.
+
 ## General access
 
 The bottom of the dialog has two separate settings.

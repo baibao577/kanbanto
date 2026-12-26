@@ -73,6 +73,21 @@ describe('GET /api/alarms', () => {
     expect(keys(await ann.ok('GET', '/api/alarms'))).toEqual([`set/r:r@${at(now + 2 * HOUR)}`])
     expect(keys(await bob.ok('GET', '/api/alarms'))).toEqual([`bobs/due@${iso(now + 3 * HOUR)}`])
 
+    // Nobody's card is the owner's too, once she asks; Bob can't, until he is made an owner, and it's his own choice then.
+    // (The boards haven't changed, and still a phone that asks again gets the new answer.)
+    const { etag } = (await ann.request('GET', '/api/alarms')).headers
+    const nobodys = `nobodys/due@${iso(now + 3 * HOUR)}`
+    await ann.ok('PUT', `/api/boards/${id}/unassigned-mine`, { on: true })
+    expect((await ann.request('GET', '/api/alarms', undefined, { 'if-none-match': String(etag) })).status).toBe(200)
+    expect(keys(await ann.ok('GET', '/api/alarms'))).toEqual([nobodys, `set/r:r@${at(now + 2 * HOUR)}`])
+    expect((await bob.request('PUT', `/api/boards/${id}/unassigned-mine`, { on: true })).status).toBe(403)
+    await ann.ok('PATCH', `/api/boards/${id}/members/${bob.user.id}`, { role: 'owner' })
+    expect(keys(await bob.ok('GET', '/api/alarms'))).toEqual([`bobs/due@${iso(now + 3 * HOUR)}`])
+    expect((await bob.ok('GET', `/api/boards/${id}/sharing`)).unassignedMine).toBe(false)
+    await bob.ok('PUT', `/api/boards/${id}/unassigned-mine`, { on: true })
+    expect((await bob.ok('GET', '/api/boards')).boards[0].unassignedMine).toBe(true)
+    expect(keys(await bob.ok('GET', '/api/alarms'))).toEqual([`bobs/due@${iso(now + 3 * HOUR)}`, nobodys])
+
     // An archived board rings for nothing.
     await ann.ok('POST', `/api/boards/${id}/archive`, { archived: true })
     expect(await bob.ok('GET', '/api/alarms')).toMatchObject({ boards: [], alarms: [] })

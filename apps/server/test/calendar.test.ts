@@ -299,6 +299,16 @@ describe('connecting Google Calendar', () => {
     await sync()
     expect(t.google.titles()).toEqual(['Bob’s card'])
 
+    // Made an owner, he asks for nobody's cards too, and then doesn't: his calendar follows, though no card changed.
+    await ann.ok('PATCH', `/api/boards/${id}/members/${bob.user.id}`, { role: 'owner' })
+    await sync()
+    for (const on of [true, false]) {
+      await bob.ok('PUT', `/api/boards/${id}/unassigned-mine`, { on })
+      await sync()
+      expect(t.google.titles().sort()).toEqual(on ? ['Bob’s card', 'Nobody’s card'] : ['Bob’s card'])
+    }
+    await ann.ok('PATCH', `/api/boards/${id}/members/${bob.user.id}`, { role: 'editor' })
+
     // Left out, and put back.
     await bob.ok('PUT', `/api/account/calendar/boards/${id}`, { off: true })
     await sync()

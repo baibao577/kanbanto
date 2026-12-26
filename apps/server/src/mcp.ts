@@ -35,6 +35,7 @@ import { describeRule, evaluateRules, ruleProblem, whensOf } from '@kanbanto/mod
 import { hasWords, wordsOf } from '@kanbanto/model/search'
 import { STARTERS, type Starter } from '@kanbanto/model/starters'
 import { byBoard, byHand } from '@kanbanto/model/view'
+import { isYours, nobodysAre } from '@kanbanto/model/yours'
 import { CATEGORIES, PRIORITIES, type BoardData, type Category, type Priority, type Reminder, type Task } from '@kanbanto/model/types'
 import { and, desc, eq, gte, ilike, inArray, isNull, or, sql } from 'drizzle-orm'
 import type { FastifyInstance, FastifyPluginAsync } from 'fastify'
@@ -1167,7 +1168,7 @@ function buildServer(app: FastifyInstance, me: SessionUser, token: TokenAccess, 
     {
       title: 'My day',
       description:
-        'What needs your attention, across your boards, in one answer: your overdue tasks and the ones due today, what you have in progress (in board order), your tasks waiting on others, today’s reminders (and the ones that went off in the last 24 hours), and comments that mention you and you haven’t seen. For "what should I do today?" or "what needs my attention?".',
+        'What needs your attention, across your boards, in one answer: your overdue tasks and the ones due today (assigned to you, or to nobody on a board only you are on, or on one you own where you asked for those), what you have in progress (in board order), your tasks waiting on others, today’s reminders (and the ones that went off in the last 24 hours), and comments that mention you and you haven’t seen. For "what should I do today?" or "what needs my attention?".',
       inputSchema: { workspace: WORKSPACE },
       annotations: readOnly,
     },
@@ -1186,6 +1187,7 @@ function buildServer(app: FastifyInstance, me: SessionUser, token: TokenAccess, 
       for (const b of chosen) {
         const { data, idx } = await open(b.id, 'viewer')
         names.set(b.id, data.board.name)
+        const nobodys = nobodysAre(data, me.id, b.unassignedMine)
         for (const id of [...idx.preorder].sort(byBoard(idx))) {
           const t = data.tasks[id]
           for (const r of t.reminders ?? []) {
@@ -1194,10 +1196,12 @@ function buildServer(app: FastifyInstance, me: SessionUser, token: TokenAccess, 
             if (at && at.getTime() > Date.now() && dayIn(at, zone) === day)
               soon.push({ at: at.toISOString(), board_id: b.id, board: b.name, task_id: t.id, ...named(data, t.id, 'task_ref'), title: t.title })
           }
-          if (t.assigneeId !== me.id || idx.category.get(id) === 'done') continue
+          if (!isYours(t, me.id, nobodys) || idx.category.get(id) === 'done') continue
           const row = { board_id: b.id, board: data.board.name, ...brief(data, idx, t) }
           if (t.due && dueDay(t.due) < day) overdue.push(row)
           else if (t.due && dueDay(t.due) === day) dueToday.push(row)
+          // (In progress and waiting: only what's assigned to them, or an owner would get every open card of the board.)
+          if (t.assigneeId !== me.id) continue
           if (idx.category.get(id) === 'doing') doing.push(row)
           if (isBlocked(idx, id)) blocked.push({ ...row, waiting_on: waitingOn(data, idx, id) })
         }

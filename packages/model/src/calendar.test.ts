@@ -14,7 +14,8 @@ const board = (members: string[], tasks: Task[], mode: 'manual' | 'derived' = 'm
   fields: [],
   tasks: Object.fromEntries(tasks.map((t) => [t.id, t])),
 })
-const keys = (data: BoardData, who: string, opts?: { maxAlerts?: number }) => calendarItems(data, who, opts).map((i) => `${i.taskId}:${i.key}`)
+const keys = (data: BoardData, who: string, opts?: { maxAlerts?: number }, asked = false) =>
+  calendarItems(data, who, asked, opts).map((i) => `${i.taskId}:${i.key}`)
 
 describe('whose cards are in a calendar', () => {
   it('cards assigned to you, and nobody’s cards on a board only you are on', () => {
@@ -25,6 +26,8 @@ describe('whose cards are in a calendar', () => {
       task('undated', { assigneeId: 'ann' }),
     ]
     expect(keys(board(['ann', 'bob'], tasks), 'ann')).toEqual(['mine:due'])
+    // …or on one you own, once you ask.
+    expect(keys(board(['ann', 'bob'], tasks), 'ann', undefined, true)).toEqual(['mine:due', 'nobodys:due'])
     expect(keys(board(['ann'], tasks), 'ann')).toEqual(['mine:due', 'nobodys:due'])
     // Someone who isn't on the board at all isn't "the only person" on it.
     expect(keys(board(['ann'], tasks), 'bob')).toEqual(['theirs:due'])
@@ -32,7 +35,7 @@ describe('whose cards are in a calendar', () => {
 
   it('a whole day is an all-day event; a moment is half an hour from then', () => {
     const data = board(['ann'], [task('day', { due: '2026-10-15' }), task('time', { due: '2026-10-15T07:30:00Z' })])
-    expect(calendarItems(data, 'ann').map((i) => i.when)).toEqual([
+    expect(calendarItems(data, 'ann', false).map((i) => i.when)).toEqual([
       { day: '2026-10-15' },
       { start: '2026-10-15T07:30:00Z', end: '2026-10-15T08:00:00Z' },
     ])
@@ -48,7 +51,7 @@ describe('whose cards are in a calendar', () => {
       ],
       'derived',
     )
-    expect(calendarItems(data, 'ann')).toMatchObject([
+    expect(calendarItems(data, 'ann', false)).toMatchObject([
       { key: 'due', taskId: 'p', title: '✓ Task p', alerts: [] },
       { key: 'due', taskId: 'c', title: '✓ Task c', alerts: [] },
     ])
@@ -74,7 +77,7 @@ describe('reminders in a calendar', () => {
         }),
       ],
     )
-    const items = calendarItems(data, 'ann')
+    const items = calendarItems(data, 'ann', false)
     expect(items[0]).toMatchObject({ key: 'due', alerts: [60, 30] })
     expect(items.slice(1)).toEqual([
       { key: 'r:after', taskId: 't', title: '⏰ Task t', when: { start: '2026-10-15T09:00:00Z', end: '2026-10-15T09:15:00Z' }, alerts: [0] },
@@ -84,13 +87,13 @@ describe('reminders in a calendar', () => {
 
   it('are events of their own on a whole-day due date (9:00 where they were set), and past the fifth alert', () => {
     const day = board(['ann'], [task('t', { due: '2026-10-15', reminders: [{ id: 'r', beforeDue: 0, tz: 'Asia/Bangkok', by: 'ann' }] })])
-    expect(calendarItems(day, 'ann')[1]).toMatchObject({ key: 'r:r', when: { start: '2026-10-15T02:00:00Z', end: '2026-10-15T02:15:00Z' } })
+    expect(calendarItems(day, 'ann', false)[1]).toMatchObject({ key: 'r:r', when: { start: '2026-10-15T02:00:00Z', end: '2026-10-15T02:15:00Z' } })
 
     const many = board(
       ['ann'],
       [task('t', { due: timed, reminders: [10, 20, 30, 40, 50, 60].map((m) => ({ id: `r${m}`, beforeDue: m, by: 'ann' })) })],
     )
-    expect(calendarItems(many, 'ann')[0].alerts).toEqual([10, 20, 30, 40, 50])
+    expect(calendarItems(many, 'ann', false)[0].alerts).toEqual([10, 20, 30, 40, 50])
     expect(keys(many, 'ann')).toEqual(['t:due', 't:r:r60'])
     // A calendar link: every reminder is an event.
     expect(keys(many, 'ann', { maxAlerts: 0 })).toHaveLength(7)
@@ -105,7 +108,7 @@ describe('reminders in a calendar', () => {
     const data = board(['ann', 'bob'], [task('free', { due: timed, reminders }), task('bobs', { assigneeId: 'bob', due: timed, reminders })])
     // Ann's reminder on a card that isn't hers: an event of its own, since the due date isn't in her calendar.
     expect(keys(data, 'ann')).toEqual(['free:r:ann'])
-    expect(calendarItems(data, 'bob').map((i) => [i.taskId, i.key, i.alerts])).toEqual([
+    expect(calendarItems(data, 'bob', false).map((i) => [i.taskId, i.key, i.alerts])).toEqual([
       ['free', 'r:bob', [0]],
       ['bobs', 'due', [1830, 1770, 1710]],
     ])

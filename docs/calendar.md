@@ -16,7 +16,8 @@ Each person then connects in **Account settings → Calendar**, and chooses whic
 ## What's in a person's calendar
 
 - **Their cards with a due date:** cards assigned to them, on every board they can open, and on boards where they are
-  the only person, the cards assigned to nobody.
+  the only person, the cards assigned to nobody (also on a board they own with **Unassigned cards here are mine** on in
+  its Share window).
 - **A due date is one event:** all day, or half an hour starting at its time when it has one. Only the due date is
   used, not the start date.
 - **A reminder** that would reach them is an alert on that event when the due date has a time and the reminder comes

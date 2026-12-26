@@ -1,4 +1,4 @@
-import { eq } from 'drizzle-orm'
+import { and, eq } from 'drizzle-orm'
 import { openBoards } from '../boards/access'
 import type { Db } from '../db'
 import { calendarBoards } from '../db/schema'
@@ -13,6 +13,8 @@ export interface CalendarBoard {
   /** The board's change number now, and what it was when the board was last sent to Google (null: never). */
   seq: number
   syncedSeq: number | null
+  /** They own it, and count its cards assigned to nobody as theirs. */
+  asked: boolean
   /** They left it out of their calendar. */
   off: boolean
 }
@@ -22,7 +24,14 @@ export async function calendarChoices(db: Db, userId: string): Promise<CalendarB
   const prefs = new Map((await db.select().from(calendarBoards).where(eq(calendarBoards.userId, userId))).map((p) => [p.boardId, p]))
   return (await openBoards(db, userId))
     .filter((b) => !b.archivedAt)
-    .map((b) => ({ id: b.id, name: b.name, seq: b.seq, syncedSeq: prefs.get(b.id)?.syncedSeq ?? null, off: prefs.get(b.id)?.off ?? false }))
+    .map((b) => ({
+      id: b.id,
+      name: b.name,
+      seq: b.seq,
+      asked: b.asked,
+      syncedSeq: prefs.get(b.id)?.syncedSeq ?? null,
+      off: prefs.get(b.id)?.off ?? false,
+    }))
 }
 
 /** The boards in someone's calendar: the ones they can open, without archived boards and the ones they left out. */
@@ -34,4 +43,12 @@ export async function setBoardOff(db: Db, userId: string, boardId: string, off: 
     .insert(calendarBoards)
     .values({ userId, boardId, off })
     .onConflictDoUpdate({ target: [calendarBoards.userId, calendarBoards.boardId], set: { off, syncedSeq: null } })
+}
+
+/** Sends a board to someone's Google calendar again: which of its cards are in it has changed. */
+export async function resend(db: Db, userId: string, boardId: string) {
+  await db
+    .update(calendarBoards)
+    .set({ syncedSeq: null })
+    .where(and(eq(calendarBoards.userId, userId), eq(calendarBoards.boardId, boardId)))
 }

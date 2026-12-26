@@ -162,8 +162,8 @@ Tap **Menu** beside the message box, or type `/`, and Telegram lists the bot's s
 also has `/card`.
 
 `/today` is in your own chat with a bot, on any board. It lists what is yours on that bot's board, and only there:
-cards assigned to you, and cards with nobody assigned when you are the board's only person (your Inbox, for one). A
-bot on another board answers for that one. In four parts: **Overdue**, **Due today**, **Due tomorrow**, and **Reminders in the next 24 hours**.
+cards assigned to you, and cards with nobody assigned when you are the board's only person (your Inbox, for one) or
+turned on **Unassigned cards here are mine** in its Share window. A bot on another board answers for that one. In four parts: **Overdue**, **Due today**, **Due tomorrow**, and **Reminders in the next 24 hours**.
 
 These two put card titles in the chat, for everyone in it to read. The rest of the board can't be read from the
 chat.

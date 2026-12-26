@@ -16,10 +16,11 @@ const board = (members: string[], tasks: Task[]): BoardData => ({
 
 const NOW = Date.parse('2026-10-15T03:00:00Z')
 const WEEK = 7 * 86_400_000
-const keys = (data: BoardData, who: string, from = NOW, until = NOW + WEEK) => alarmItems(data, who, from, until).map((a) => a.key)
+const keys = (data: BoardData, who: string, asked = false, from = NOW, until = NOW + WEEK) =>
+  alarmItems(data, who, asked, from, until).map((a) => a.key)
 
 describe('what a phone rings for', () => {
-  it('the due dates of cards assigned to you, and of nobody’s cards on a board only you are on', () => {
+  it('the due dates of cards assigned to you, and of nobody’s cards on a board only you are on, or that you own and asked for', () => {
     const tasks = [
       task('mine', { assigneeId: 'ann', due: '2026-10-16' }),
       task('theirs', { assigneeId: 'bob', due: '2026-10-16' }),
@@ -27,8 +28,9 @@ describe('what a phone rings for', () => {
       task('undated', { assigneeId: 'ann' }),
     ]
     expect(keys(board(['ann', 'bob'], tasks), 'ann')).toEqual(['mine/due@2026-10-16'])
+    expect(keys(board(['ann', 'bob'], tasks), 'ann', true)).toEqual(['mine/due@2026-10-16', 'nobodys/due@2026-10-16'])
     expect(keys(board(['ann'], tasks), 'ann')).toEqual(['mine/due@2026-10-16', 'nobodys/due@2026-10-16'])
-    expect(keys(board(['ann'], tasks), 'bob')).toEqual(['theirs/due@2026-10-16'])
+    expect(keys(board(['ann', 'bob'], tasks), 'bob')).toEqual(['theirs/due@2026-10-16'])
   })
 
   it('reminders that would reach you: on your cards, or ones you set on nobody’s', () => {
@@ -40,7 +42,7 @@ describe('what a phone rings for', () => {
         task('bobs', { assigneeId: 'bob', reminders: [{ id: 'r3', at: '2026-10-15T09:00:00Z', by: 'ann' }] }),
       ],
     )
-    expect(alarmItems(data, 'ann', NOW, NOW + WEEK)).toEqual([
+    expect(alarmItems(data, 'ann', false, NOW, NOW + WEEK)).toEqual([
       { key: 'yours/r:r1@2026-10-15T08:00:00.000Z', kind: 'reminder', taskId: 'yours', title: 'Task yours', at: '2026-10-15T08:00:00.000Z' },
       { key: 'set/r:r2@2026-10-15T09:00:00.000Z', kind: 'reminder', taskId: 'set', title: 'Task set', at: '2026-10-15T09:00:00.000Z' },
     ])
@@ -48,7 +50,7 @@ describe('what a phone rings for', () => {
 
   it('a reminder before the due date goes off then, and says when the card is due', () => {
     const data = board(['ann'], [task('t', { due: '2026-10-16T07:30:00Z', reminders: [{ id: 'r', beforeDue: 60, by: 'ann' }] })])
-    expect(alarmItems(data, 'ann', NOW, NOW + WEEK)).toEqual([
+    expect(alarmItems(data, 'ann', false, NOW, NOW + WEEK)).toEqual([
       { key: 't/due@2026-10-16T07:30:00Z', kind: 'due', taskId: 't', title: 'Task t', at: '2026-10-16T07:30:00Z' },
       {
         key: 't/r:r@2026-10-16T06:30:00.000Z',
@@ -85,7 +87,7 @@ describe('what a phone rings for', () => {
     )
     expect(keys(data, 'ann')).toEqual(['soon/due@2026-10-15T04:00:00Z', 'today/due@2026-10-15', 'yesterday/due@2026-10-14'])
     // At the far end, a day counts once it has begun somewhere (UTC+14): 23 October at 10:00 UTC on the 22nd.
-    const day = (until: string) => keys(board(['ann'], [task('d', { due: '2026-10-23' })]), 'ann', NOW, Date.parse(until))
+    const day = (until: string) => keys(board(['ann'], [task('d', { due: '2026-10-23' })]), 'ann', false, NOW, Date.parse(until))
     expect(day('2026-10-22T10:00:00Z')).toEqual(['d/due@2026-10-23'])
     expect(day('2026-10-22T09:59:00Z')).toEqual([])
   })

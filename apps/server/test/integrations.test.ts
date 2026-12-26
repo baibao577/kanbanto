@@ -1065,6 +1065,8 @@ describe('MCP', () => {
       tasks: [
         { title: 'Website', list: 'Doing', assignee: 'me', due: day, subtasks: [{ title: 'Copy' }, { title: 'Photos', assignee: 'Bob' }] },
         { title: 'Pricing', assignee: 'me', due: '2020-01-01' },
+        { title: 'Nobody’s', list: 'Doing', due: '2020-01-02' },
+        { title: 'Bob’s', assignee: 'Bob', due: '2020-01-02' },
       ],
     })
     const [site_, pricing] = made.created
@@ -1092,11 +1094,13 @@ describe('MCP', () => {
     const reminded = await call('set_reminder', { board_id: id, task_id: site_.id, before_due_minutes: 0 })
     expect(reminded.reminders[0].fires).toBe(`${day}T02:00:00.000Z`)
 
-    // My day, in one answer.
+    // My day, in one answer. (Nobody's card is due for the board's owner once she asks, but isn't in progress for her.)
     await bob.ok('POST', `/api/boards/${id}/tasks/${site_.id}/comments`, { body: '@Ann which photos?', mentions: [ann.user.id] })
+    expect((await call('my_day', {})).overdue.tasks.map((x: { title: string }) => x.title)).toEqual(['Pricing'])
+    await ann.ok('PUT', `/api/boards/${id}/unassigned-mine`, { on: true })
     const mine = await call('my_day', {})
     expect(mine.today).toBe(day)
-    expect(mine.overdue.tasks.map((x: { title: string }) => x.title)).toEqual(['Pricing'])
+    expect(mine.overdue.tasks.map((x: { title: string }) => x.title)).toEqual(['Pricing', 'Nobody’s'])
     expect(mine.due_today.tasks).toEqual([expect.objectContaining({ title: 'Website', board_id: id, board: 'Launch' })])
     expect(mine.in_progress.tasks.filter((x: { board_id: string }) => x.board_id === id).map((x: { title: string }) => x.title)).toEqual(['Website'])
     expect(mine.blocked.tasks[0].waiting_on).toEqual([{ id: pricing.id, ref: pricing.ref, title: 'Pricing' }])

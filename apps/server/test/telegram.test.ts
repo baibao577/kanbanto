@@ -748,7 +748,10 @@ describe('the menu: shortcuts that answer in the chat', () => {
     })
     await set('B1', { assigneeId: ann.user.id, due: day(-2) })
     await set('A2b', { assigneeId: ann.user.id, due: day(3) })
-    // Nobody is assigned this one: on a board where she is the only person, it is hers too.
+    // Nobody is assigned this one: on a board she owns with someone else on it, it is hers once she asks.
+    await ann.ok('PUT', `/api/boards/${id}/unassigned-mine`, { on: true })
+    await Person.signUp(t.app, 'Bob')
+    await ann.ok('POST', `/api/boards/${id}/invitations`, { email: 'bob@example.com', role: 'editor' })
     await set('A2a', { assigneeId: null, due: day(1) })
     // And a card she sent the bot, which is on her Inbox with nobody assigned.
     send(mine.token, own(ANN), ANN, 'Water the plants today')

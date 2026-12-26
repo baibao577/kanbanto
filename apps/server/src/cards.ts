@@ -15,6 +15,7 @@ import {
   type CardFilter,
 } from '@kanbanto/model/search'
 import { refOf } from '@kanbanto/model/refs'
+import { isYours, nobodysAre } from '@kanbanto/model/yours'
 import { CATEGORIES, PRIORITIES, type BoardData, type Task } from '@kanbanto/model/types'
 import type { FastifyInstance, FastifyPluginAsync } from 'fastify'
 import { z } from 'zod'
@@ -148,12 +149,14 @@ export async function searchCards(app: FastifyInstance, me: SessionUser, q: Card
       const card = linked?.[item]
       return card && 'title' in card ? card.title : undefined
     }
+    const nobodys = nobodysAre(data, me.id, b.unassignedMine)
     const canEdit = b.role !== 'viewer' && !b.archivedAt
     const under = archivedUnder(archived)
     const lastComment = commented.get(b.id) ?? {}
 
     const consider = (t: Task, put: boolean) => {
       if (iFollow && !iFollow(b.id, t)) return
+      if (q.yours && !isYours(t, me.id, nobodys)) return
       // (Its name counts as its own words: "web-12" finds the card, and the cards that mention it.)
       const ref = refOf(data.board, t)
       const own = `${ref ? `${ref} ` : ''}${t.title} ${titles ? '' : (t.description ?? '')}`.toLowerCase()
@@ -352,6 +355,10 @@ const Query = z
     from: z.string().max(40).optional(),
     to: z.string().max(40).optional(),
     parents: z.enum(['hide']).optional(),
+    yours: z
+      .enum(['true'])
+      .transform(() => true)
+      .optional(),
     following: z
       .enum(['true'])
       .transform(() => true)

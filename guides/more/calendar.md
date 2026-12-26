@@ -13,7 +13,8 @@ on this page ("isn't set up on this site") instead of showing its button. If you
 ## Which cards appear
 
 - Cards **assigned to you**, on every board you can open.
-- Cards with **nobody assigned**, on boards where you are the only person.
+- Cards with **nobody assigned**, on boards where you are the only person. On a board you own and share, turn on
+  **Unassigned cards here are mine** in its **Share** window to keep them.
 
 Under **Boards in your calendar** there is a switch for each board, to leave one out.
 
